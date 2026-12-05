@@ -34,6 +34,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 #loginPanel{display:none;max-width:430px;margin:10vh auto;background:#fff;padding:22px;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 14px #153d2418}
 #loginPanel input{margin:5px 0 12px}#loginMessage{font-size:13px;color:#a12d25;overflow-wrap:anywhere;min-height:20px}
 #syncStatus{font-size:12px;color:var(--muted);margin-left:10px}
+#saveToast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:calc(100vw - 28px);padding:11px 16px;border-radius:12px;background:#176b3a;color:#fff;font-size:14px;font-weight:750;box-shadow:0 5px 22px #0003;display:none;text-align:center}#saveToast.error{background:#b42318}#saveToast.warn{background:#8a5a00}
 #mainApp{display:block}
 @media(max-width:560px){.layout{display:block}aside{top:58px}nav{padding-bottom:2px}nav button{font-size:12px;padding:8px 10px}main{padding:9px}.tablewrap{max-height:360px}}
 
@@ -78,6 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 </head>
 <body>
 <div id="mainApp">
+<div id="saveToast" role="status" aria-live="polite"></div>
 <header><div><strong>🐦 TRẠI CHIM CÂU</strong><br><small>Hệ thống quản lý 1.800 ô</small></div><div style="text-align:right"><small id="today"></small><br><small id="syncStatus">Đang lưu trên iPhone · Offline</small> </div></header>
 <div class="notice" style="margin:8px 12px 0;background:#eef8f0;border-color:#cfe7d4;color:#245b35">OFFLINE · Dữ liệu lưu trên iPhone bằng IndexedDB. Hãy tải bản sao lưu JSON định kỳ và giữ thêm một bản ngoài điện thoại.</div><div class="layout">
 <aside><div class="brand">🐦 Trại chim câu<br><small>Quản lý khoa học</small></div><nav id="nav">
@@ -267,6 +269,13 @@ function save(){
  return saveQueue;
 }
 function setSync(message){const el=$('syncStatus');if(el)el.textContent=message;}
+let saveToastTimer=null;
+function showSaveToast(message,type='success'){
+ const el=$('saveToast');if(!el)return;
+ el.textContent=message;el.className=type==='error'?'error':type==='warn'?'warn':'';el.style.display='block';
+ if(saveToastTimer)clearTimeout(saveToastTimer);
+ saveToastTimer=setTimeout(()=>{el.style.display='none';},3200);
+}
 function dateIn(d,a,b){return d>=a&&d<=b}
 function monthRange(m){return [m+'-01',m+'-31']}
 function sum(arr,key){return arr.reduce((s,x)=>s+Number(x[key]||0),0)}
@@ -1264,70 +1273,105 @@ function legacyLocalData(){
  }catch(e){}
  const candidates=[];
  for(const key of keys){
-  try{const value=JSON.parse(localStorage.getItem(key)||'null');if(value&&Array.isArray(value.coops))candidates.push({key,value,score:JSON.stringify(value).length});}catch(e){}
+  try{const raw=JSON.parse(localStorage.getItem(key)||'null');const value=raw?.farmDB||raw;if(value&&Array.isArray(value.coops))candidates.push({key,value,savedAt:raw?.savedAt||'',score:offlineDataScore(value)});}catch(e){}
  }
  candidates.sort((a,b)=>(b.key==='pigeonFarmDB')-(a.key==='pigeonFarmDB')||b.score-a.score);
  return candidates[0]||null;
 }
+function offlineDataScore(value){
+ if(!value||!Array.isArray(value.coops))return -1;
+ let score=0;
+ const arrays=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
+ for(const key of arrays)if(Array.isArray(value[key]))score+=value[key].length*10;
+ score+=(value.coops||[]).filter(c=>c&&(c.status&&c.status!=='Trống'||c.parents&&c.parents!=='Bình thường'||c.baseInfo||c.quickNotes?.length||c.note)).length;
+ score+=Object.keys(value.dailyInputLog||{}).length*3;
+ return score;
+}
 let offlineSaveQueue=Promise.resolve();
 function save(){
- if(!db||!Array.isArray(db.coops))return Promise.reject(new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.'));
- reconcileSupplementCare();
- recordDailyInputChanges();
- const snapshot=JSON.parse(JSON.stringify(db));
- for(const key of ['incubations','incubationDrops','eggs','transfers']) if(Array.isArray(snapshot[key])) snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
- lastSavedSnapshot=cloneDb(db);
- render();
- offlineSaveQueue=offlineSaveQueue.then(async()=>{
-  try{
-   await offlinePut('main',snapshot);
-   setSync('Đã lưu an toàn trên iPhone · Có thể dùng offline');
-  }catch(e){
-   try{localStorage.setItem('pigeonFarmDB',JSON.stringify(snapshot));setSync('Đã lưu dự phòng trong Safari (IndexedDB gặp lỗi).');}
-   catch(e2){setSync('LỖI LƯU DỮ LIỆU: '+(e2?.message||e.message));throw e2;}
-  }
- });
- return offlineSaveQueue;
+ if(!db||!Array.isArray(db.coops)){
+  const err=new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.');
+  setSync('LỖI LƯU DỮ LIỆU');showSaveToast(err.message,'error');return Promise.reject(err);
+ }
+ try{
+  reconcileSupplementCare();recordDailyInputChanges();
+  const snapshot=JSON.parse(JSON.stringify(db));
+  for(const key of ['incubations','incubationDrops','eggs','transfers'])if(Array.isArray(snapshot[key]))snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
+  render();
+  offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
+   const savedAt=new Date().toISOString();
+   const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v1'};
+   try{
+    await offlinePut('main',payload);
+    const check=await offlineGet('main');
+    const verified=check?.farmDB||check;
+    if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
+    try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){}
+    lastSavedSnapshot=cloneDb(db);
+    setSync('Đã lưu thành công trên iPhone · Offline');
+    showSaveToast('✓ Đã lưu thành công trên iPhone');
+    return true;
+   }catch(idbError){
+    try{
+     localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));
+     const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
+     const verified=check?.farmDB||check;
+     if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Không xác minh được dữ liệu dự phòng.');
+     lastSavedSnapshot=cloneDb(db);
+     setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
+     showSaveToast('Đã lưu dự phòng trong Safari. Hãy sao lưu JSON.', 'warn');
+     return true;
+    }catch(localError){
+     const err=new Error('Không lưu được dữ liệu. '+(localError?.message||idbError?.message||''));
+     setSync('LỖI LƯU DỮ LIỆU: '+err.message);showSaveToast('✕ Lưu thất bại: '+err.message,'error');
+     throw err;
+    }
+   }
+  });
+  return offlineSaveQueue;
+ }catch(err){setSync('LỖI LƯU DỮ LIỆU: '+(err?.message||err));showSaveToast('✕ Lưu thất bại: '+(err?.message||err),'error');return Promise.reject(err);}
 }
 async function bootOffline(){
  $('mainApp').style.display='block';
  try{
-  let stored=await offlineGet('main');
-  let candidate=stored?.farmDB||stored;
+  const stored=await offlineGet('main');
+  const idbCandidate=stored?.farmDB||stored;
+  const legacy=legacyLocalData();
+  const legacyCandidate=legacy?.value?.farmDB||legacy?.value||null;
+  const idbScore=offlineDataScore(idbCandidate),legacyScore=offlineDataScore(legacyCandidate);
+  // Không để một bản IndexedDB trắng ban đầu che mất dữ liệu đã lưu dự phòng trong Safari.
+  let candidate=idbCandidate,source='IndexedDB';
+  const idbSavedAt=stored?.savedAt||'';
+  const legacyIsNewer=!!(legacyCandidate&&legacy?.savedAt&&idbSavedAt&&legacy.savedAt>idbSavedAt);
+  if(legacyCandidate&&(legacyScore>idbScore||legacyIsNewer)){candidate=legacyCandidate;source='bản dự phòng Safari';}
   if(!candidate||!Array.isArray(candidate.coops)){
-   const legacy=legacyLocalData();
-   candidate=legacy?.value||null;
-   if(candidate){
-    db=normalizeDb(candidate);
-    await offlinePut('main',db);
-    setSync('Đã chuyển dữ liệu cũ từ Safari sang kho offline mới.');
-   }else{
-    db=blank();
-    await offlinePut('main',db);
-    setSync('Ứng dụng mới · dữ liệu sẽ lưu trên iPhone khi bạn nhập.');
-   }
+   db=blank();
+   await offlinePut('main',{farmDB:db,savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
+   setSync('Ứng dụng mới · dữ liệu sẽ lưu trên iPhone khi bạn nhập.');
   }else{
    db=normalizeDb(candidate);
-   setSync('Đã tải dữ liệu từ bộ nhớ iPhone · Offline');
+   if(source==='bản dự phòng Safari'){
+    await offlinePut('main',{farmDB:db,savedAt:legacy?.value?.savedAt||new Date().toISOString(),format:'pigeon-farm-offline-v1'});
+    setSync('Đã khôi phục dữ liệu từ bản dự phòng Safari · Offline');
+   }else setSync('Đã tải dữ liệu từ bộ nhớ iPhone · Offline');
   }
-  localKey='pigeonFarmDB';
-  currentUser=null;cloudReady=false;cloudRef=null;
+  localKey='pigeonFarmDB';currentUser=null;cloudReady=false;cloudRef=null;
   lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;
   setDefaults();toggleCoopChickFields();
   if($('coopProfileId'))$('coopProfileId').value='';
   render();
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-   navigator.serviceWorker.register('./sw.js').then(()=>setSync('Offline sẵn sàng · dữ liệu lưu trên iPhone')).catch(()=>setSync('Đã lưu trên iPhone · chưa cài được bộ nhớ offline của trang'));
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+   navigator.serviceWorker.register('./sw.js').then(()=>setSync('Offline sẵn sàng · dữ liệu lưu trên iPhone')).catch(()=>setSync('Đã tải dữ liệu trên iPhone · chưa cài được bộ nhớ offline của trang'));
   }
  }catch(e){
   try{
-   const legacy=legacyLocalData();
-   db=normalizeDb(legacy?.value||JSON.parse(localStorage.getItem('pigeonFarmDB')||'null')||blank());
-   setSync('Đang dùng bộ nhớ Safari dự phòng · '+(e?.message||''));
-   lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;render();
+   const legacy=legacyLocalData();const fallback=legacy?.value?.farmDB||legacy?.value||JSON.parse(localStorage.getItem('pigeonFarmDB')||'null')||blank();
+   db=normalizeDb(fallback);setSync('Đang dùng bộ nhớ Safari dự phòng · '+(e?.message||''));
+   lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;setDefaults();toggleCoopChickFields();render();
+   showSaveToast('Đã mở dữ liệu dự phòng Safari','warn');
   }catch(e2){
-   setSync('Không mở được kho dữ liệu. Hãy sao lưu trước khi thử lại.');
-   console.error(e,e2);
+   setSync('Không mở được kho dữ liệu. Dữ liệu chưa bị xóa; hãy sao lưu trước khi thử lại.');
+   showSaveToast('Không mở được dữ liệu. Không xóa Safari hoặc dữ liệu trang web.','error');console.error(e,e2);
   }
  }
 }
