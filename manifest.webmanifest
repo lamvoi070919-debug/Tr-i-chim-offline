@@ -1,0 +1,10 @@
+{
+  "name": "Quản lý trại chim",
+  "short_name": "Trại chim",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#176b55",
+  "lang": "vi",
+  "description": "Ứng dụng quản lý trại chim hoạt động offline, lưu dữ liệu trên thiết bị."
+}
