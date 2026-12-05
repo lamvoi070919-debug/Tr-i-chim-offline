@@ -1,30 +1,35 @@
-QUẢN LÝ TRẠI CHIM – PWA OFFLINE (BẢN THỬ NGHIỆM)
+QUẢN LÝ TRẠI CHIM CÂU – BẢN OFFLINE ĐẦY ĐỦ
 
-Cài lên iPhone:
-1. Đưa 3 tệp index.html, manifest.webmanifest, sw.js lên một nơi lưu trữ web có HTTPS (ví dụ GitHub Pages).
-2. Mở đường dẫn website bằng Safari.
-3. Chọn nút Chia sẻ -> Thêm vào MH chính.
-4. Mở biểu tượng Trại chim ngoài màn hình chính.
+Tệp trong gói:
+- index.html: ứng dụng chính, chứa các phân hệ quản lý.
+- manifest.webmanifest: thông tin cài ứng dụng.
+- sw.js: bộ nhớ đệm để mở ứng dụng khi offline.
+- README_VI.txt: hướng dẫn cài đặt và lưu dữ liệu.
 
-Dùng offline:
-- Mở app khi đang có mạng ít nhất một lần để trình duyệt tải bộ khung và service worker.
-- Sau đó có thể bật chế độ máy bay và dùng các chức năng đã có.
-- Dữ liệu được lưu trong IndexedDB của Safari trên thiết bị này.
+CÀI TRÊN GITHUB
+1. Mở kho https://github.com/lamvoi070919-debug/Tr-i-chim-offline
+2. Thay file index.html cũ bằng index.html mới ở gói này.
+3. Giữ manifest.webmanifest và sw.js (có thể thay bằng bản cùng tên trong gói).
+4. Commit changes.
+5. Trong Settings > Pages, chọn Deploy from a branch, branch main, folder /(root), Save nếu chưa cấu hình.
 
-Chức năng hiện có:
-- Ghi trứng đẻ, trứng hỏng, chim nở, chim chết theo ngày; nhập nhiều lần cùng ngày sẽ cộng dồn.
-- Dự báo trứng dùng được sau khi trừ tỷ lệ hỏng; số ô ấp dự kiến theo số trứng/ô (mặc định tạm 2).
-- Nhập nhiều dãy hoặc mã ô bất kỳ trong danh sách tổ ấp.
-- Sau đủ 16 ngày lịch kể từ ngày bắt đầu ấp, ô tự xuất hiện trong danh sách chờ ghép.
-- Xác nhận ghép, mặc định 3 con/ô, thay đổi được số con.
-- Bảng công việc hàng ngày và ghi chú công việc thủ công.
-- Hồ sơ quản lý ô.
-- Xuất và khôi phục bản sao lưu JSON.
+MỞ TRÊN IPHONE
+1. Mở https://lamvoi070919-debug.github.io/Tr-i-chim-offline/ bằng Safari.
+2. Chờ tải trang lần đầu khi có mạng.
+3. Chọn nút Chia sẻ > Thêm vào Màn hình chính.
+4. Mở ứng dụng từ biểu tượng ngoài màn hình chính.
+5. Sau lần tải đầu, ứng dụng có thể mở khi mất mạng; cần có mạng khi cập nhật phiên bản mới.
 
-LƯU Ý QUAN TRỌNG:
-- Đây là bản PWA thử nghiệm, chưa phải app App Store.
-- Dữ liệu chỉ nằm trên thiết bị/trình duyệt đang sử dụng, không có máy chủ đồng bộ.
-- Không xóa dữ liệu Safari và không gỡ ứng dụng khi chưa xuất sao lưu.
-- Tệp sao lưu hiện chưa được mã hóa; hãy giữ riêng tư.
-- Chưa bao gồm đầy đủ các phân hệ nâng cao: chuyển tổ, bán chim, chi phí, theo dõi bố mẹ, lịch sử bệnh/chết chi tiết, báo cáo chuyên sâu, nhiều trang trại/tài khoản.
-- Cần thử nghiệm thực tế trước khi nhập dữ liệu trại thật. Bản hiện tại là nền khởi đầu để tiếp tục phát triển.
+LƯU DỮ LIỆU
+- Mỗi lần bấm lưu, dữ liệu được ghi vào IndexedDB trên iPhone.
+- Không có đăng nhập, không gửi dữ liệu lên Firebase/máy chủ.
+- Không xóa dữ liệu website trong Safari, không xóa lịch sử và dữ liệu trang web nếu chưa sao lưu.
+- Tải bản sao lưu JSON mỗi tuần một lần tại Cài đặt > Sao lưu.
+- Lưu file JSON vào ứng dụng Tệp (Files), iCloud Drive hoặc nơi an toàn khác.
+- Khi đổi điện thoại hoặc cài lại Safari, dùng chức năng Khôi phục JSON.
+
+LƯU Ý
+- Bản này kế thừa bộ chức năng và cấu trúc dữ liệu của bản App chính ngày 05/12/2026 (17 phân hệ), đồng thời chuyển lưu trữ sang IndexedDB/offline. Bản này không dùng Firebase và không đồng bộ nhiều thiết bị.
+- Mã ô: 001–1800. Ở Theo dõi tổ ấp có thể nhập dãy như 001-050, 061, 080-100.
+- Danh sách chờ ghép chỉ mở khi ngày ấp đã đủ 16 ngày; tổ đã ghép hoặc đã bỏ ấp sẽ không còn trong danh sách chờ.
+- Hãy thử với vài mã ô trước khi nhập dữ liệu sản xuất lớn. Tạo bản sao lưu trước khi khôi phục hoặc thay đổi dữ liệu.

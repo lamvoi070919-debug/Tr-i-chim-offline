@@ -1,10 +1,11 @@
 {
-  "name": "Trại chim Offline",
+  "name": "Quản lý trại chim câu",
   "short_name": "Trại chim",
+  "description": "Quản lý 1.800 ô trại chim câu, hoạt động offline",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6f4",
-  "theme_color": "#176b55",
-  "lang": "vi",
-  "description": "Ứng dụng quản lý trại chim hoạt động offline, lưu dữ liệu trên thiết bị."
+  "background_color": "#f3f7f4",
+  "theme_color": "#145f34",
+  "icons": []
 }
