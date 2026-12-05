@@ -504,7 +504,8 @@ $('expenseCategoryRows').innerHTML=categories.map(cat=>{let list=xr.filter(x=>x.
 $('expenseCount').textContent=`${xr.length} khoản trong tháng ${xm}`;
 $('expenseRows').innerHTML=[...xr].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.category).localeCompare(String(b.category),'vi')).map(x=>`<tr><td>${x.date}</td><td>${esc(x.category)}</td><td>${esc(x.name)}${x.vendor?' · '+esc(x.vendor):''}</td><td>${fmt(x.qty)} ${esc(x.unit)}</td><td>${money(x.price)}</td><td><b>${money(x.amount)}</b></td><td>${esc(x.note)}</td><td><button type="button" class="secondary miniAction" onclick="changeRecordDate('expenses','${x.id}')">Sửa ngày</button><button class="danger miniAction" onclick="del('expenses','${x.id}')">Xóa</button></td></tr>`).join('');
 renderReports();
- renderThaoSections();
+ // App offline hoạt động độc lập; không gọi hàm render của App Thảo nếu chưa được khai báo.
+ if(typeof renderThaoSections==='function')renderThaoSections();
  renderTableTotals();
  refreshTableFilters();
  renderIncubationPlan();
