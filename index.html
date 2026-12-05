@@ -1234,32 +1234,55 @@ setDefaults();toggleCoopChickFields();render();
 
 // ===== CHẾ ĐỘ OFFLINE: IndexedDB là kho dữ liệu chính trên iPhone =====
 const OFFLINE_DB_NAME='PigeonFarmOfflineDB';
+const OFFLINE_DB_VERSION=2;
 const OFFLINE_STORE='records';
 function openOfflineDB(){
  return new Promise((resolve,reject)=>{
-  if(!('indexedDB' in window)){reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));return;}
-  const req=indexedDB.open(OFFLINE_DB_NAME,1);
-  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(OFFLINE_STORE))d.createObjectStore(OFFLINE_STORE);};
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error||new Error('Không mở được kho dữ liệu offline'));
+  if(!window.indexedDB){reject(new Error('Safari không cấp quyền dùng IndexedDB.'));return;}
+  let req;
+  try{req=window.indexedDB.open(OFFLINE_DB_NAME,OFFLINE_DB_VERSION);}catch(e){reject(e);return;}
+  req.onupgradeneeded=()=>{
+   const d=req.result;
+   if(!d.objectStoreNames.contains(OFFLINE_STORE))d.createObjectStore(OFFLINE_STORE);
+  };
+  req.onsuccess=()=>{
+   const d=req.result;
+   d.onversionchange=()=>{try{d.close();}catch(e){}};
+   resolve(d);
+  };
+  req.onerror=()=>reject(req.error||new Error('Safari không mở được kho dữ liệu offline.'));
+  req.onblocked=()=>reject(new Error('Kho dữ liệu đang bị một tab khác khóa. Hãy đóng các tab app trại chim khác rồi thử lại.'));
  });
 }
 async function offlineGet(key='main'){
  const d=await openOfflineDB();
  return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readonly'),req=tx.objectStore(OFFLINE_STORE).get(key);
-  req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error||new Error('Không đọc được dữ liệu'));
-  tx.oncomplete=()=>d.close();
+  let tx,req,finished=false;
+  const fail=e=>{if(finished)return;finished=true;try{d.close();}catch(_){}reject(e||new Error('Không đọc được dữ liệu offline.'));};
+  try{
+   tx=d.transaction(OFFLINE_STORE,'readonly');
+   req=tx.objectStore(OFFLINE_STORE).get(key);
+   req.onsuccess=()=>{if(finished)return;finished=true;resolve(req.result??null);};
+   req.onerror=()=>fail(req.error);
+   tx.onerror=()=>fail(tx.error);
+   tx.onabort=()=>fail(tx.error||new Error('Giao dịch đọc dữ liệu bị hủy.'));
+   tx.oncomplete=()=>{try{d.close();}catch(_){}};
+  }catch(e){fail(e);}
  });
 }
 async function offlinePut(key,value){
  const d=await openOfflineDB();
  return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readwrite');
-  tx.objectStore(OFFLINE_STORE).put(value,key);
-  tx.oncomplete=()=>{d.close();resolve(true);};
-  tx.onerror=()=>{const e=tx.error||new Error('Không ghi được dữ liệu');d.close();reject(e);};
-  tx.onabort=()=>{const e=tx.error||new Error('Giao dịch lưu bị hủy');d.close();reject(e);};
+  let tx,req,finished=false;
+  const fail=e=>{if(finished)return;finished=true;try{d.close();}catch(_){}reject(e||new Error('Không ghi được dữ liệu offline.'));};
+  try{
+   tx=d.transaction(OFFLINE_STORE,'readwrite');
+   req=tx.objectStore(OFFLINE_STORE).put(value,key);
+   req.onerror=()=>fail(req.error);
+   tx.oncomplete=()=>{if(finished)return;finished=true;try{d.close();}catch(_){}resolve(true);};
+   tx.onerror=()=>fail(tx.error);
+   tx.onabort=()=>fail(tx.error||new Error('Safari đã hủy giao dịch lưu dữ liệu.'));
+  }catch(e){fail(e);}
  });
 }
 function legacyLocalData(){
@@ -1290,46 +1313,58 @@ function offlineDataScore(value){
 let offlineSaveQueue=Promise.resolve();
 function save(){
  if(!db||!Array.isArray(db.coops)){
-  const err=new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.');
+  const err=new Error('Dữ liệu không hợp lệ; app đã dừng lưu để bảo vệ dữ liệu.');
   setSync('LỖI LƯU DỮ LIỆU');showSaveToast(err.message,'error');return Promise.reject(err);
  }
+ let snapshot;
  try{
-  reconcileSupplementCare();recordDailyInputChanges();
-  const snapshot=JSON.parse(JSON.stringify(db));
+  reconcileSupplementCare();
+  recordDailyInputChanges();
+  snapshot=cloneDb(db);
   for(const key of ['incubations','incubationDrops','eggs','transfers'])if(Array.isArray(snapshot[key]))snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
   render();
-  offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
-   const savedAt=new Date().toISOString();
-   const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v1'};
-   try{
-    await offlinePut('main',payload);
-    const check=await offlineGet('main');
-    const verified=check?.farmDB||check;
-    if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
-    try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){}
-    lastSavedSnapshot=cloneDb(db);
-    setSync('Đã lưu thành công trên iPhone · Offline');
-    showSaveToast('✓ Đã lưu thành công trên iPhone');
-    return true;
-   }catch(idbError){
-    try{
-     localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));
-     const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
-     const verified=check?.farmDB||check;
-     if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Không xác minh được dữ liệu dự phòng.');
-     lastSavedSnapshot=cloneDb(db);
-     setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
-     showSaveToast('Đã lưu dự phòng trong Safari. Hãy sao lưu JSON.', 'warn');
-     return true;
-    }catch(localError){
-     const err=new Error('Không lưu được dữ liệu. '+(localError?.message||idbError?.message||''));
-     setSync('LỖI LƯU DỮ LIỆU: '+err.message);showSaveToast('✕ Lưu thất bại: '+err.message,'error');
-     throw err;
-    }
-   }
-  });
-  return offlineSaveQueue;
- }catch(err){setSync('LỖI LƯU DỮ LIỆU: '+(err?.message||err));showSaveToast('✕ Lưu thất bại: '+(err?.message||err),'error');return Promise.reject(err);}
+ }catch(err){
+  const message='Không chuẩn bị được dữ liệu để lưu: '+(err?.message||String(err));
+  setSync(message);showSaveToast('✕ '+message,'error');console.error('Lỗi chuẩn bị dữ liệu:',err);
+  return Promise.reject(err);
+ }
+ offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
+  const savedAt=new Date().toISOString();
+  const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v2'};
+  let idbError=null;
+  try{
+   await offlinePut('main',payload);
+   const check=await offlineGet('main');
+   const verified=check?.farmDB||check;
+   if(!verified||!Array.isArray(verified.coops))throw new Error('Đã ghi nhưng không đọc lại được bản dữ liệu vừa lưu.');
+   // Đối chiếu nội dung JSON sau khi IndexedDB hoàn tất giao dịch.
+   if(JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
+   try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){/* IndexedDB đã lưu và xác minh thành công */}
+   lastSavedSnapshot=cloneDb(db);
+   setSync('Đã lưu thành công trên iPhone · Offline');
+   showSaveToast('✓ Đã lưu thành công trên iPhone');
+   return true;
+  }catch(e){idbError=e;console.error('Lỗi IndexedDB:',e);}
+  try{
+   const raw=JSON.stringify(payload);
+   localStorage.setItem('pigeonFarmDB',raw);
+   const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
+   const verified=check?.farmDB||check;
+   if(!verified||!Array.isArray(verified.coops)||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Safari không xác minh được bản lưu dự phòng.');
+   lastSavedSnapshot=cloneDb(db);
+   setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
+   showSaveToast('Đã lưu dự phòng trong Safari. Nên tải file sao lưu JSON.', 'warn');
+   return true;
+  }catch(localError){
+   const detail=localError?.name==='QuotaExceededError'?'Bộ nhớ Safari đã đầy.':(localError?.message||'Không ghi được bộ nhớ Safari.');
+   const err=new Error('Lưu thất bại. IndexedDB: '+(idbError?.message||idbError?.name||'không rõ lỗi')+'. Safari: '+detail);
+   setSync('LỖI LƯU DỮ LIỆU: '+err.message);
+   showSaveToast('✕ '+err.message,'error');
+   console.error('Lỗi lưu toàn bộ:',{idbError,localError});
+   throw err;
+  }
+ });
+ return offlineSaveQueue;
 }
 async function bootOffline(){
  $('mainApp').style.display='block';
