@@ -1053,31 +1053,30 @@ function defaultChickCountForStatus(status){return ['Đang nuôi con','Ấp và 
 function toggleParentReplacementButton(){const button=$('addNewParentsBtn'),status=$('parentStatus')?.value||'';if(button)button.style.display=/chết/i.test(status)?'inline-flex':'none';}
 function addNewParentsToCoop(){const slot=formatCoopId($('coopId')?.value),c=db.coops.find(x=>x.id===slot),selectedStatus=$('parentStatus')?.value||c?.parents||'';if(!c)return alert('Hãy nhập mã ô hợp lệ trước.');if(!/chết/i.test(selectedStatus))return alert('Hãy chọn tình trạng Chim bố chết, Chim mẹ chết hoặc Cả chim bố và chim mẹ chết trước.');const info=prompt('Nhập thông tin chim bố mẹ mới (có thể để trống):','');if(info===null)return;if(c.parents!==selectedStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parentReplacementHistory=Array.isArray(c.parentReplacementHistory)?c.parentReplacementHistory:[];c.parentReplacementHistory.push({id:id(),date:today(),previousStatus:selectedStatus,info:info.trim()});c.parents='Bình thường';c.parentReplacementAt=today();c.parentReplacementNote=info.trim();save();loadCoopOperationalForm();render();alert('Đã ghi nhận bổ sung chim bố mẹ mới cho ô '+slot+'.');}
 function applyCoopStatusDefaults(){
- const status=String($('coopStatus')?.value||'Chờ đẻ').trim()||'Chờ đẻ';
+ const status=String($('coopStatus').value||'Chờ đẻ').trim();
  $('coopStatus').value=status;
- $('coopChickCount').value=defaultChickCountForStatus(status);
+ const countInput=$('coopChickCount');
+ if(countInput) countInput.value=defaultChickCountForStatus(status);
  $('parentStatus').value=status==='Trống'?'Không xác định':'Bình thường';
  toggleParentReplacementButton();
  toggleCoopChickFields();
 }
 function toggleCoopChickFields(){
- // Chỉ áp dụng trong Quản lý ô: hiện bộ đếm khi chọn Ấp và nuôi con hoặc Đang nuôi con.
- const status=String($('coopStatus')?.value||'Chờ đẻ').trim()||'Chờ đẻ';
+ const status=String($('coopStatus')?.value||'Chờ đẻ').trim();
  const show=status==='Ấp và nuôi con'||status==='Đang nuôi con';
  const countWrap=document.getElementById('coopChickCountWrap');
  const ageWrap=document.getElementById('coopChickAgeWrap');
- const countInput=document.getElementById('coopChickCount');
- [countWrap,ageWrap].forEach(el=>{
-   if(!el)return;
+ for(const el of [countWrap,ageWrap]){
+   if(!el) continue;
    el.hidden=!show;
-   el.style.setProperty('display',show?'block':'none','important');
-   el.style.setProperty('visibility',show?'visible':'hidden','important');
- });
- if(countInput){
-   countInput.min='0';countInput.max='20';countInput.step='1';
-   countInput.setAttribute('aria-label','Số chim con đang nuôi trên ổ');
-   if(show&&(!Number.isFinite(Number(countInput.value))||Number(countInput.value)<=0))countInput.value='3';
-   if(!show&&status==='Chờ đẻ')countInput.value='0';
+   el.style.display=show?'block':'none';
+   el.style.visibility=show?'visible':'hidden';
+ }
+ const input=document.getElementById('coopChickCount');
+ if(input){
+   input.type='number'; input.min='0'; input.max='20'; input.step='1';
+   input.setAttribute('aria-label','Số chim con đang nuôi trên ổ');
+   if(show && (!input.value || Number(input.value)<=0)) input.value='3';
  }
 }
 function stepCoopChickCount(delta){const input=$('coopChickCount');if(!input)return;const current=Number(input.value)||0;input.value=String(Math.max(0,Math.min(20,current+delta)));input.dispatchEvent(new Event('input',{bubbles:true}));}
