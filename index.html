@@ -1053,7 +1053,17 @@ function defaultChickCountForStatus(status){return ['Đang nuôi con','Ấp và 
 function toggleParentReplacementButton(){const button=$('addNewParentsBtn'),status=$('parentStatus')?.value||'';if(button)button.style.display=/chết/i.test(status)?'inline-flex':'none';}
 function addNewParentsToCoop(){const slot=formatCoopId($('coopId')?.value),c=db.coops.find(x=>x.id===slot),selectedStatus=$('parentStatus')?.value||c?.parents||'';if(!c)return alert('Hãy nhập mã ô hợp lệ trước.');if(!/chết/i.test(selectedStatus))return alert('Hãy chọn tình trạng Chim bố chết, Chim mẹ chết hoặc Cả chim bố và chim mẹ chết trước.');const info=prompt('Nhập thông tin chim bố mẹ mới (có thể để trống):','');if(info===null)return;if(c.parents!==selectedStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parentReplacementHistory=Array.isArray(c.parentReplacementHistory)?c.parentReplacementHistory:[];c.parentReplacementHistory.push({id:id(),date:today(),previousStatus:selectedStatus,info:info.trim()});c.parents='Bình thường';c.parentReplacementAt=today();c.parentReplacementNote=info.trim();save();loadCoopOperationalForm();render();alert('Đã ghi nhận bổ sung chim bố mẹ mới cho ô '+slot+'.');}
 function applyCoopStatusDefaults(){const status=$('coopStatus').value||'Chờ đẻ';$('coopStatus').value=status;$('coopChickCount').value=defaultChickCountForStatus(status);$('parentStatus').value=status==='Trống'?'Không xác định':'Bình thường';toggleParentReplacementButton();}
-function toggleCoopChickFields(){ const status=$('coopStatus')?.value||''; $('coopChickCountWrap').style.display=['Đang nuôi con','Ấp và nuôi con'].includes(status)?'block':'none'; $('coopChickAgeWrap').style.display=['Đang nuôi con','Ấp và nuôi con'].includes(status)?'block':'none'; }
+function toggleCoopChickFields(){
+ const status=$('coopStatus')?.value||'';
+ const show=['Đang nuôi con','Ấp và nuôi con'].includes(status);
+ const countWrap=$('coopChickCountWrap'),ageWrap=$('coopChickAgeWrap');
+ if(countWrap)countWrap.style.display=show?'block':'none';
+ if(ageWrap)ageWrap.style.display=show?'block':'none';
+ if(show){
+  const countInput=$('coopChickCount');
+  if(countInput&&(countInput.value===''||!Number.isFinite(Number(countInput.value))))countInput.value=defaultChickCountForStatus(status);
+ }
+}
 function stepCoopChickCount(delta){const input=$('coopChickCount');const current=Number(input.value)||0;input.value=Math.max(0,Math.min(20,current+delta));}
 function loadCoopOperationalForm(){
  const idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!idv||!c)return;
@@ -1067,7 +1077,7 @@ function loadCoopOperationalForm(){
  const qi=coopQuickInfo(c);
  // Pairing history is the source for the original paired count/date. Existing manual statuses are preserved.
  const hasSale=(db.sales||[]).filter(x=>String(x.slot||'').padStart(3,'0')===idv).reduce((n,x)=>n+(Number(x.qty)||0),0);
- const statusDefault=pair&&hasPairCount&&hasSale<pairCount?'Đang nuôi con':(c.status||'Trống');
+ const statusDefault=pair&&hasPairCount&&hasSale<pairCount?'Đang nuôi con':(c.status||'Chờ đẻ');
  $('coopStatus').value=(c.status==='Trống'&&pair&&hasPairCount&&hasSale<pairCount)?'Đang nuôi con':statusDefault;
  $('parentStatus').value=$('coopStatus').value==='Trống'?'Không xác định':(c.parents&&c.parents!=='Chưa xác định'?c.parents:'Bình thường');toggleParentReplacementButton();
  $('coopChickCount').value=c.statusManual&&Number.isFinite(Number(c.chickCount))?c.chickCount:(hasPairCount?pairCount:($('coopStatus').value==='Trống'?0:(Number.isFinite(Number(c.chickCount))?c.chickCount:(qi.count||defaultChickCountForStatus($('coopStatus').value)))));
@@ -1133,7 +1143,11 @@ function removeEmptyQuickPair(slot){const rec=db.pairings.find(p=>p.source==='in
 function clearIncPairIfNotPaired(slot){const input=$('incPairQty_'+slot);const rec=db.pairings.find(p=>p.source==='incubationQuickEntry'&&(p.slots||[]).length===1&&String(p.slots[0]).padStart(3,'0')===slot);if(rec&&(db.chicks||[]).some(c=>c.pairId===rec.id)){alert('Đợt ghép đã có dữ liệu theo dõi chim con nên không thể xóa.');return;}if(rec){db.pairings=db.pairings.filter(p=>p.id!==rec.id);const coop=db.coops.find(c=>c.id===slot);if(coop&&!coop.statusManual&&coop.status==='Ấp và nuôi con')coop.status='Đang ấp';save();render();alert('Đã xóa bản ghi ghép tại tổ '+slot+'.');return;}if(input)input.value='0';alert('Tổ '+slot+' chưa có bản ghi ghép. Số nhập đã đưa về 0 và không lưu dữ liệu ghép.');}
 function saveIncubationDate(recordId){const rec=(db.incubations||[]).find(x=>x.id===recordId);if(!rec||rec._source==='thao')return;const input=$('incDateEdit_'+recordId),value=input?.value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){alert('Vui lòng chọn ngày hợp lệ.');return;}if(!isValidDateOnly(value)){alert('Ngày không tồn tại. Hãy kiểm tra lại ngày, tháng và năm.');return;}if(value===rec.date){alert('Ngày này chưa thay đổi.');return;}const duplicate=(db.incubations||[]).find(x=>x.id!==recordId&&x.date===value);if(duplicate){if(duplicate._source==='thao'){alert('Ngày đã có dữ liệu đồng bộ từ App Thảo. Không thể gộp vào bản ghi chỉ xem.');return;}const merged=[...new Set([...(duplicate.slots||[]),...(rec.slots||[])].map(x=>String(x).padStart(3,'0'))) ].sort(numericSort);duplicate.slots=merged;duplicate.count=merged.length;duplicate.note=[duplicate.note,rec.note].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');db.incubations=db.incubations.filter(x=>x.id!==recordId);save();alert('Đã chuyển danh sách tổ từ ngày '+rec.date+' sang ngày '+value+' và gộp vào ngày đã có.');return;}const oldDate=rec.date;rec.date=value;save();alert('Đã sửa ngày tổ ấp từ '+oldDate+' thành '+value+'.');}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-$('coopStatus').onchange=()=>{applyCoopStatusDefaults();toggleCoopChickFields();};$('parentStatus').onchange=toggleParentReplacementButton;$('deathStatsDate').value=today();$('deathStatsDate').onchange=renderDeathStats;$('coopId').addEventListener('change',loadCoopOperationalForm);$('coopId').addEventListener('blur',()=>{const v=formatCoopId($('coopId').value);if(v){$('coopId').value=v;loadCoopOperationalForm();}});
+$('coopStatus').onchange=()=>{applyCoopStatusDefaults();toggleCoopChickFields();};
+ // Safari on iPhone may restore the selected form value after the first render; refresh visibility when the page returns.
+ window.addEventListener('pageshow',()=>{toggleCoopChickFields();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)toggleCoopChickFields();});
+ $('parentStatus').onchange=toggleParentReplacementButton;$('deathStatsDate').value=today();$('deathStatsDate').onchange=renderDeathStats;$('coopId').addEventListener('change',loadCoopOperationalForm);$('coopId').addEventListener('blur',()=>{const v=formatCoopId($('coopId').value);if(v){$('coopId').value=v;loadCoopOperationalForm();}});
 function upsertCoopQuickEggOutcome(slot,type,count){
  const n=Number(count)||0;if(!Number.isInteger(n)||n<0||n>20)return false;
  if(n===0)return true;
