@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <div class="card"><h2>Nguyên tắc ghi nhận</h2><p class="hint">App chỉ ghi nhận khi dữ liệu mới được thêm hoặc bản ghi được sửa rồi lưu. Xóa dữ liệu không được tính là nhập. Ngày ghi nhận là ngày thao tác thực tế trên App, không lấy ngày sản xuất/ấp/ghép được chọn trong biểu mẫu.</p></div></section>
 
 <section class="page" id="coops"><h1>Quản lý 1.800 ô</h1><p class="sub">Mỗi ô có mã cố định từ 001 đến 1800. Có thể tìm và cập nhật trạng thái ô.</p>
-<div class="card"><div class="row"><h2>Thông tin hiện trạng và chọn nhanh</h2><button type="button" class="danger miniAction" onclick="openBlacklistFromCoop()">⚑ Đưa bố mẹ vào danh sách đen</button></div><form id="coopForm"><div class="fields"><div><label>Mã ô</label><input id="coopId" placeholder="VD: 001" required></div><div><label>Trạng thái ô</label><select id="coopStatus"><option>Trống</option><option>Chờ đẻ</option><option>Đang ấp</option><option>Ấp và nuôi con</option><option>Đang nuôi con</option><option>Theo dõi ghép đôi</option><option>Chim hậu bị</option></select></div><div><label>Tình trạng bố mẹ</label><select id="parentStatus"><option>Không xác định</option><option>Bình thường</option><option>Đã ghép đôi OK</option><option>Yếu</option><option>Đang theo dõi</option><option>Bố mẹ bị nghẹo cổ</option><option>Chim bố chết</option><option>Chim mẹ chết</option><option>Cả chim bố và chim mẹ chết</option></select><button type="button" class="secondary miniAction" id="addNewParentsBtn" style="display:none;margin-top:7px" onclick="addNewParentsToCoop()">➕ Thêm chim bố mẹ mới</button></div><div id="coopChickCountWrap"><label>Số chim con đang nuôi trên ổ</label><div class="row" style="gap:8px;align-items:center"><button type="button" class="secondary miniAction" onclick="stepCoopChickCount(-1)" aria-label="Giảm số con">−</button><input id="coopChickCount" type="number" min="0" max="20" step="1" value="0" inputmode="numeric" style="max-width:100px;text-align:center"><button type="button" class="secondary miniAction" onclick="stepCoopChickCount(1)" aria-label="Tăng số con">+</button></div></div><div id="coopChickAgeWrap"><label>Giai đoạn nuôi con</label><select id="coopChickAge"><option value="">Chưa xác định</option><option value="1–5 ngày">1–5 ngày</option><option value="6–10 ngày">6–10 ngày</option><option value="11–15 ngày">11–15 ngày</option><option value="16–20 ngày">16–20 ngày</option><option value="21–25 ngày">21–25 ngày</option><option value="25–30 ngày (xuất bán)">25–30 ngày (xuất bán)</option></select></div><div><label>Ngày bắt đầu nuôi con / ngày nhập hiện trạng (dùng khi không có ngày ghép chuẩn)</label><input id="coopManualStartDate" type="date"></div></div><div class="card" id="coopLinkedRecords" style="margin-top:12px;background:#f8fafc"><h3 style="margin-top:0">Dữ liệu đã lưu theo mã ô</h3><p class="hint">Nhập mã ô để tự tổng hợp thông tin từ Ghép con, Trứng, Tổ ấp, Nuôi con, Chuyển tổ, Bán chim và các mục liên quan. Phần này chỉ xem, không tạo hoặc sửa bản ghi gốc.</p><div id="coopLinkedRecordsBody" class="hint">Nhập mã ô để xem dữ liệu liên quan.</div></div><div style="margin-top:12px"><label>Ghi chú bổ sung cho ô</label><textarea id="coopOperationalNote" rows="2" placeholder="Chỉ ghi những thông tin chưa có ở các mục khác..."></textarea></div><details class="quickPanel"><summary><span>⚑ Chọn nhanh mục cần chú ý</span><span class="quickPanelHint">Chọn tình trạng bằng danh sách</span></summary><div class="quickChoices quickDropdowns">
+<div class="card"><div class="row"><h2>Thông tin hiện trạng và chọn nhanh</h2><button type="button" class="danger miniAction" onclick="openBlacklistFromCoop()">⚑ Đưa bố mẹ vào danh sách đen</button></div><form id="coopForm"><div class="fields"><div><label>Mã ô</label><input id="coopId" placeholder="VD: 001" required></div><div><label>Trạng thái ô</label><select id="coopStatus"><option>Trống</option><option selected>Chờ đẻ</option><option>Đang ấp</option><option>Ấp và nuôi con</option><option>Đang nuôi con</option><option>Theo dõi ghép đôi</option><option>Chim hậu bị</option></select></div><div><label>Tình trạng bố mẹ</label><select id="parentStatus"><option>Không xác định</option><option>Bình thường</option><option>Đã ghép đôi OK</option><option>Yếu</option><option>Đang theo dõi</option><option>Bố mẹ bị nghẹo cổ</option><option>Chim bố chết</option><option>Chim mẹ chết</option><option>Cả chim bố và chim mẹ chết</option></select><button type="button" class="secondary miniAction" id="addNewParentsBtn" style="display:none;margin-top:7px" onclick="addNewParentsToCoop()">➕ Thêm chim bố mẹ mới</button></div><div id="coopChickCountWrap"><label>Số chim con đang nuôi trên ổ</label><div class="row" style="gap:8px;align-items:center"><button type="button" class="secondary miniAction" onclick="stepCoopChickCount(-1)" aria-label="Giảm số con">−</button><input id="coopChickCount" type="number" min="0" max="20" step="1" value="0" inputmode="numeric" style="max-width:100px;text-align:center"><button type="button" class="secondary miniAction" onclick="stepCoopChickCount(1)" aria-label="Tăng số con">+</button></div></div><div id="coopChickAgeWrap"><label>Giai đoạn nuôi con</label><select id="coopChickAge"><option value="">Chưa xác định</option><option value="1–5 ngày">1–5 ngày</option><option value="6–10 ngày">6–10 ngày</option><option value="11–15 ngày">11–15 ngày</option><option value="16–20 ngày">16–20 ngày</option><option value="21–25 ngày">21–25 ngày</option><option value="25–30 ngày (xuất bán)">25–30 ngày (xuất bán)</option></select></div><div><label>Ngày bắt đầu nuôi con / ngày nhập hiện trạng (dùng khi không có ngày ghép chuẩn)</label><input id="coopManualStartDate" type="date"></div></div><div class="card" id="coopLinkedRecords" style="margin-top:12px;background:#f8fafc"><h3 style="margin-top:0">Dữ liệu đã lưu theo mã ô</h3><p class="hint">Nhập mã ô để tự tổng hợp thông tin từ Ghép con, Trứng, Tổ ấp, Nuôi con, Chuyển tổ, Bán chim và các mục liên quan. Phần này chỉ xem, không tạo hoặc sửa bản ghi gốc.</p><div id="coopLinkedRecordsBody" class="hint">Nhập mã ô để xem dữ liệu liên quan.</div></div><div style="margin-top:12px"><label>Ghi chú bổ sung cho ô</label><textarea id="coopOperationalNote" rows="2" placeholder="Chỉ ghi những thông tin chưa có ở các mục khác..."></textarea></div><details class="quickPanel"><summary><span>⚑ Chọn nhanh mục cần chú ý</span><span class="quickPanelHint">Chọn tình trạng bằng danh sách</span></summary><div class="quickChoices quickDropdowns">
 <div class="quickField"><label for="quickDiIaSelect">Tổ đi ỉa – cần theo dõi</label><select id="quickDiIaSelect" onchange="document.getElementById('coopFlagDiIa').checked=this.value==='1'"><option value="0">Không ghi nhận</option><option value="1">Có</option></select><input type="checkbox" id="coopFlagDiIa" value="Tổ đi ỉa – cần theo dõi" hidden></div>
 <div class="quickField"><label for="quickNeckSelect">Bố mẹ bị nghẹo cổ</label><select id="quickNeckSelect" onchange="document.getElementById('coopFlagParentNeck').checked=this.value==='1'"><option value="0">Không ghi nhận</option><option value="1">Có</option></select><input type="checkbox" id="coopFlagParentNeck" value="Bố mẹ bị nghẹo cổ" hidden></div>
 <div class="quickField"><label for="quickDropSelect">Tổ bỏ ấp</label><select id="quickDropSelect" onchange="document.getElementById('coopFlagDropInc').checked=this.value==='1'"><option value="0">Không ghi nhận</option><option value="1">Có</option></select><input type="checkbox" id="coopFlagDropInc" value="Tổ bỏ ấp" hidden></div>
@@ -504,8 +504,7 @@ $('expenseCategoryRows').innerHTML=categories.map(cat=>{let list=xr.filter(x=>x.
 $('expenseCount').textContent=`${xr.length} khoản trong tháng ${xm}`;
 $('expenseRows').innerHTML=[...xr].sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.category).localeCompare(String(b.category),'vi')).map(x=>`<tr><td>${x.date}</td><td>${esc(x.category)}</td><td>${esc(x.name)}${x.vendor?' · '+esc(x.vendor):''}</td><td>${fmt(x.qty)} ${esc(x.unit)}</td><td>${money(x.price)}</td><td><b>${money(x.amount)}</b></td><td>${esc(x.note)}</td><td><button type="button" class="secondary miniAction" onclick="changeRecordDate('expenses','${x.id}')">Sửa ngày</button><button class="danger miniAction" onclick="del('expenses','${x.id}')">Xóa</button></td></tr>`).join('');
 renderReports();
- // App offline hoạt động độc lập; không gọi hàm render của App Thảo nếu chưa được khai báo.
- if(typeof renderThaoSections==='function')renderThaoSections();
+ renderThaoSections();
  renderTableTotals();
  refreshTableFilters();
  renderIncubationPlan();
@@ -1050,11 +1049,11 @@ function setCoopWaitingAfterSale(slot){const c=(db.coops||[]).find(x=>String(x.i
 function saleForecastHtml(list){return list.length?`<div class="tablewrap"><table><thead><tr><th>Ngày ghép</th><th>Mã ô</th><th>Tuổi</th><th>Dự kiến</th><th>Đã bán</th><th>Còn</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.date)}</td><td><b>${esc(x.slot)}</b></td><td>${fmt(x.age)} ngày</td><td>${fmt(x.expected)}</td><td>${fmt(x.sold)}</td><td><b>${fmt(x.remaining)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Chưa có lượt ghép nào ở độ tuổi này.</p>'}
 function forecastHtml(list){return list.length?`<div class="notice">${list.map(p=>`<p><b>${p.date}</b> · ${p.nests} tổ · ${fmt(p.birds)} con · ${p.slots.join(', ')||'Chưa gắn mã ô'}</p>`).join('')}</div>`:'<p class="muted">Chưa có đợt ghép trong khoảng ngày này.</p>'}
 function showInc(d){$('incDay').value=d;$('incSummary').textContent='Đang xem danh sách ô của ngày '+d;let x=db.incubations.find(i=>i.date===d);$('incDayRows').innerHTML=[...(x?.slots||[])].sort(numericSort).map(id=>{const c=db.coops.find(x=>x.id===String(id).padStart(3,'0')),qi=coopQuickInfo(c||{id});return `<tr><td>${esc(id)}</td><td><span class="pill">${esc(c?.status||'Đang ấp')}</span></td><td>${[qi.stage,qi.count?qi.count+' con trên ổ':'',...qi.flags].filter(Boolean).map(esc).join(' · ')}</td></tr>`}).join('');page('overview')}
-function defaultChickCountForStatus(status){return status==='Đang nuôi con'?3:0;}
+function defaultChickCountForStatus(status){return ['Đang nuôi con','Ấp và nuôi con'].includes(status)?3:0;}
 function toggleParentReplacementButton(){const button=$('addNewParentsBtn'),status=$('parentStatus')?.value||'';if(button)button.style.display=/chết/i.test(status)?'inline-flex':'none';}
 function addNewParentsToCoop(){const slot=formatCoopId($('coopId')?.value),c=db.coops.find(x=>x.id===slot),selectedStatus=$('parentStatus')?.value||c?.parents||'';if(!c)return alert('Hãy nhập mã ô hợp lệ trước.');if(!/chết/i.test(selectedStatus))return alert('Hãy chọn tình trạng Chim bố chết, Chim mẹ chết hoặc Cả chim bố và chim mẹ chết trước.');const info=prompt('Nhập thông tin chim bố mẹ mới (có thể để trống):','');if(info===null)return;if(c.parents!==selectedStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parentReplacementHistory=Array.isArray(c.parentReplacementHistory)?c.parentReplacementHistory:[];c.parentReplacementHistory.push({id:id(),date:today(),previousStatus:selectedStatus,info:info.trim()});c.parents='Bình thường';c.parentReplacementAt=today();c.parentReplacementNote=info.trim();save();loadCoopOperationalForm();render();alert('Đã ghi nhận bổ sung chim bố mẹ mới cho ô '+slot+'.');}
-function applyCoopStatusDefaults(){const status=$('coopStatus').value;$('coopChickCount').value=defaultChickCountForStatus(status);$('parentStatus').value=status==='Trống'?'Không xác định':'Bình thường';toggleParentReplacementButton();}
-function toggleCoopChickFields(){ const status=$('coopStatus')?.value||''; $('coopChickCountWrap').style.display=status==='Đang nuôi con'?'block':'none'; $('coopChickAgeWrap').style.display=['Đang nuôi con','Ấp và nuôi con'].includes(status)?'block':'none'; }
+function applyCoopStatusDefaults(){const status=$('coopStatus').value||'Chờ đẻ';$('coopStatus').value=status;$('coopChickCount').value=defaultChickCountForStatus(status);$('parentStatus').value=status==='Trống'?'Không xác định':'Bình thường';toggleParentReplacementButton();}
+function toggleCoopChickFields(){ const status=$('coopStatus')?.value||''; $('coopChickCountWrap').style.display=['Đang nuôi con','Ấp và nuôi con'].includes(status)?'block':'none'; $('coopChickAgeWrap').style.display=['Đang nuôi con','Ấp và nuôi con'].includes(status)?'block':'none'; }
 function stepCoopChickCount(delta){const input=$('coopChickCount');const current=Number(input.value)||0;input.value=Math.max(0,Math.min(20,current+delta));}
 function loadCoopOperationalForm(){
  const idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!idv||!c)return;
@@ -1071,7 +1070,7 @@ function loadCoopOperationalForm(){
  const statusDefault=pair&&hasPairCount&&hasSale<pairCount?'Đang nuôi con':(c.status||'Trống');
  $('coopStatus').value=(c.status==='Trống'&&pair&&hasPairCount&&hasSale<pairCount)?'Đang nuôi con':statusDefault;
  $('parentStatus').value=$('coopStatus').value==='Trống'?'Không xác định':(c.parents&&c.parents!=='Chưa xác định'?c.parents:'Bình thường');toggleParentReplacementButton();
- $('coopChickCount').value=hasPairCount?pairCount:($('coopStatus').value==='Trống'?0:(Number.isFinite(Number(c.chickCount))?c.chickCount:(qi.count||defaultChickCountForStatus($('coopStatus').value))));
+ $('coopChickCount').value=c.statusManual&&Number.isFinite(Number(c.chickCount))?c.chickCount:(hasPairCount?pairCount:($('coopStatus').value==='Trống'?0:(Number.isFinite(Number(c.chickCount))?c.chickCount:(qi.count||defaultChickCountForStatus($('coopStatus').value)))));
  const ageValue=derivedStage||c.chickAge||qi.stage||'';
  const ageSelect=$('coopChickAge');if(ageValue&&!Array.from(ageSelect.options).some(o=>o.value===ageValue)){const opt=document.createElement('option');opt.value=ageValue;opt.textContent=ageValue+' (tự tính từ lịch sử ghép)';ageSelect.appendChild(opt);}ageSelect.value=ageValue;
  $('coopManualStartDate').value=c.manualChickStartDate||'';
@@ -1144,8 +1143,8 @@ function upsertCoopQuickEggOutcome(slot,type,count){
  else db.eggOutcomes.push({id:id(),date,slot,type,count:n,note:'Ghi nhận nhanh từ Quản lý ô',source:'coopQuickEntry'});
  return true;
 }
-$('coopForm').onsubmit=e=>{e.preventDefault();let idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!c)return alert('Mã ô phải từ 001 đến 1800.');let status=$('coopStatus').value,count=$('coopChickCount').value;const weakCount=Number($('coopWeakCount').value)||0;if($('coopFlagWeak').checked&&!(weakCount>=1&&weakCount<=3))return alert('Nếu có chim con gầy yếu, vui lòng chọn số lượng 1, 2 hoặc 3 con.');c.status=status;const selectedParentStatus=status==='Trống'?'Không xác định':$('parentStatus').value;if(/chết/i.test(selectedParentStatus)&&c.parents!==selectedParentStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedParentStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parents=selectedParentStatus;const linkedPair=latestPairForCoop(idv),linkedCounts=linkedPair?pairingSlotCounts(linkedPair):{},hasLinkedCount=!!(linkedPair&&Object.prototype.hasOwnProperty.call(linkedCounts,idv));c.chickCount=status==='Trống'?0:(hasLinkedCount?Number(linkedCounts[idv])||0:(count!==''?Number(count):defaultChickCountForStatus(status)));c.operationalNote=$('coopOperationalNote')?.value.trim()||'';c.manualChickStartDate=$('coopManualStartDate')?.value||'';const selectedAge=$('coopChickAge').value;const beforeInfo=coopQuickInfo(c);c.chickAge=selectedAge;c.chickAgeManual=!!(selectedAge&&selectedAge!==beforeInfo.derivedStage);c.quickNotes=['coopFlagDiIa','coopFlagParentNeck','coopFlagDropInc'].filter(key=>$(key).checked).map(key=>$(key).value);if($('coopFlagTrample').checked)c.quickNotes.push('Bố mẹ dẫm chết chim con');if($('coopFlagChickIll').checked)c.quickNotes.push('Chim con chết do bệnh');if($('coopFlagWeak').checked&&weakCount>0)c.quickNotes.push('Chim con gầy yếu: '+weakCount+' con');if($('coopFlagWhiteEgg').checked)c.quickNotes.push('Trứng trắng');if($('coopFlagDeadEgg').checked)c.quickNotes.push('Trứng chết lắc');const whiteEggCount=Number($('coopWhiteEggCount')?.value)||0,deadEggCount=Number($('coopDeadEggCount')?.value)||0;if(whiteEggCount<0||whiteEggCount>20||deadEggCount<0||deadEggCount>20)return alert('Số trứng trắng và trứng chết lắc phải từ 0 đến 20.');c.whiteEggQuickCount=whiteEggCount;c.deadEggQuickCount=deadEggCount;if($('coopFlagWhiteEgg').checked&&whiteEggCount>0)upsertCoopQuickEggOutcome(idv,'white',whiteEggCount);if($('coopFlagDeadEgg').checked&&deadEggCount>0)upsertCoopQuickEggOutcome(idv,'dead',deadEggCount);c.statusManual=['Ấp và nuôi con','Đang nuôi con'].includes(status);const deathRecords=[];const trample=Number($('coopTrampleCount').value)||0,ill=Number($('coopIllCount').value)||0;if($('coopFlagTrample').checked&&trample>0)deathRecords.push({id:id(),slot:idv,date:today(),count:trample,reason:'Bố mẹ dẫm chết',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if($('coopFlagChickIll').checked&&ill>0)deathRecords.push({id:id(),slot:idv,date:today(),count:ill,reason:'Bệnh',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if(deathRecords.length){db.chickDeaths=db.chickDeaths||[];db.chickDeaths.push(...deathRecords);}c.coopEntryHistory=Array.isArray(c.coopEntryHistory)?c.coopEntryHistory:[];c.coopEntryHistory.push({at:new Date().toISOString(),date:today(),status:c.status,chickCount:c.chickCount,note:c.operationalNote||'',flags:[...(c.quickNotes||[])],whiteEggCount:c.whiteEggQuickCount||0,deadEggCount:c.deadEggQuickCount||0});if(c.coopEntryHistory.length>100)c.coopEntryHistory=c.coopEntryHistory.slice(-100);const nextNumber=Number(idv)+1;save();renderDeathStats();e.target.reset();$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';if(nextNumber<=1800){$('coopId').value=String(nextNumber).padStart(3,'0');$('coopStatus').value='Trống';$('parentStatus').value='Không xác định';$('coopChickCount').value='0';$('coopManualStartDate').value='';}else{$('coopId').value='';$('coopStatus').value='Trống';$('parentStatus').value='Không xác định';$('coopChickCount').value='0';alert('Đã lưu ô 1800. Bạn đã đến mã ô cuối cùng.');}toggleCoopChickFields();if($('coopId').value)loadCoopOperationalForm()};
-$('resetCoop').onclick=()=>{$('coopForm').reset();$('coopChickCount').value=defaultChickCountForStatus($('coopStatus').value);$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';toggleCoopChickFields()};$('coopSearch').oninput=render;$('coopFilter').onchange=render;$('incDay').onchange=render;
+$('coopForm').onsubmit=e=>{e.preventDefault();let idv=formatCoopId($('coopId').value),c=db.coops.find(x=>x.id===idv);if(!c)return alert('Mã ô phải từ 001 đến 1800.');let status=$('coopStatus').value,count=$('coopChickCount').value;const weakCount=Number($('coopWeakCount').value)||0;if($('coopFlagWeak').checked&&!(weakCount>=1&&weakCount<=3))return alert('Nếu có chim con gầy yếu, vui lòng chọn số lượng 1, 2 hoặc 3 con.');c.status=status;const selectedParentStatus=status==='Trống'?'Không xác định':$('parentStatus').value;if(/chết/i.test(selectedParentStatus)&&c.parents!==selectedParentStatus){c.parentDeathHistory=Array.isArray(c.parentDeathHistory)?c.parentDeathHistory:[];c.parentDeathHistory.push({id:id(),date:today(),status:selectedParentStatus,note:$('coopOperationalNote')?.value.trim()||''});}c.parents=selectedParentStatus;const linkedPair=latestPairForCoop(idv),linkedCounts=linkedPair?pairingSlotCounts(linkedPair):{},hasLinkedCount=!!(linkedPair&&Object.prototype.hasOwnProperty.call(linkedCounts,idv));c.chickCount=status==='Trống'?0:(['Đang nuôi con','Ấp và nuôi con'].includes(status)?(count!==''?Number(count):defaultChickCountForStatus(status)):(hasLinkedCount?Number(linkedCounts[idv])||0:(count!==''?Number(count):defaultChickCountForStatus(status))));c.operationalNote=$('coopOperationalNote')?.value.trim()||'';c.manualChickStartDate=$('coopManualStartDate')?.value||'';const selectedAge=$('coopChickAge').value;const beforeInfo=coopQuickInfo(c);c.chickAge=selectedAge;c.chickAgeManual=!!(selectedAge&&selectedAge!==beforeInfo.derivedStage);c.quickNotes=['coopFlagDiIa','coopFlagParentNeck','coopFlagDropInc'].filter(key=>$(key).checked).map(key=>$(key).value);if($('coopFlagTrample').checked)c.quickNotes.push('Bố mẹ dẫm chết chim con');if($('coopFlagChickIll').checked)c.quickNotes.push('Chim con chết do bệnh');if($('coopFlagWeak').checked&&weakCount>0)c.quickNotes.push('Chim con gầy yếu: '+weakCount+' con');if($('coopFlagWhiteEgg').checked)c.quickNotes.push('Trứng trắng');if($('coopFlagDeadEgg').checked)c.quickNotes.push('Trứng chết lắc');const whiteEggCount=Number($('coopWhiteEggCount')?.value)||0,deadEggCount=Number($('coopDeadEggCount')?.value)||0;if(whiteEggCount<0||whiteEggCount>20||deadEggCount<0||deadEggCount>20)return alert('Số trứng trắng và trứng chết lắc phải từ 0 đến 20.');c.whiteEggQuickCount=whiteEggCount;c.deadEggQuickCount=deadEggCount;if($('coopFlagWhiteEgg').checked&&whiteEggCount>0)upsertCoopQuickEggOutcome(idv,'white',whiteEggCount);if($('coopFlagDeadEgg').checked&&deadEggCount>0)upsertCoopQuickEggOutcome(idv,'dead',deadEggCount);c.statusManual=['Ấp và nuôi con','Đang nuôi con'].includes(status);const deathRecords=[];const trample=Number($('coopTrampleCount').value)||0,ill=Number($('coopIllCount').value)||0;if($('coopFlagTrample').checked&&trample>0)deathRecords.push({id:id(),slot:idv,date:today(),count:trample,reason:'Bố mẹ dẫm chết',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if($('coopFlagChickIll').checked&&ill>0)deathRecords.push({id:id(),slot:idv,date:today(),count:ill,reason:'Bệnh',note:'Ghi nhận nhanh tại Thông tin hiện trạng'});if(deathRecords.length){db.chickDeaths=db.chickDeaths||[];db.chickDeaths.push(...deathRecords);}c.coopEntryHistory=Array.isArray(c.coopEntryHistory)?c.coopEntryHistory:[];c.coopEntryHistory.push({at:new Date().toISOString(),date:today(),status:c.status,chickCount:c.chickCount,note:c.operationalNote||'',flags:[...(c.quickNotes||[])],whiteEggCount:c.whiteEggQuickCount||0,deadEggCount:c.deadEggQuickCount||0});if(c.coopEntryHistory.length>100)c.coopEntryHistory=c.coopEntryHistory.slice(-100);const nextNumber=Number(idv)+1;save();renderDeathStats();e.target.reset();$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';if(nextNumber<=1800){$('coopId').value=String(nextNumber).padStart(3,'0');$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value='0';$('coopManualStartDate').value='';}else{$('coopId').value='';$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value='0';alert('Đã lưu ô 1800. Bạn đã đến mã ô cuối cùng.');}toggleCoopChickFields();if($('coopId').value)loadCoopOperationalForm()};
+$('resetCoop').onclick=()=>{$('coopForm').reset();$('coopStatus').value='Chờ đẻ';$('parentStatus').value='Bình thường';$('coopChickCount').value=defaultChickCountForStatus('Chờ đẻ');$('coopTrampleCount').value='0';$('coopIllCount').value='0';$('coopWeakCount').value='0';if($('coopWhiteEggCount'))$('coopWhiteEggCount').value='0';if($('coopDeadEggCount'))$('coopDeadEggCount').value='0';toggleCoopChickFields()};$('coopSearch').oninput=render;$('coopFilter').onchange=render;$('incDay').onchange=render;
 $('incForm').onsubmit=e=>{e.preventDefault();try{const date=$('incDate').value;if(!date)throw new Error('Hãy chọn ngày thống kê.');const incoming=parseList($('incSlots').value).map(v=>{if(!/^\\d{1,4}$/.test(v)||Number(v)<1||Number(v)>1800)throw new Error('Mã ô không hợp lệ: '+v+'. Mã ô phải từ 001 đến 1800.');return String(Number(v)).padStart(3,'0')});if(!incoming.length)throw new Error('Hãy nhập ít nhất một mã ô hoặc một dãy.');const old=db.incubations.find(x=>x.date===date&&x._source!=='thao');const slots=[...new Set([...(old?.slots||[]).map(v=>String(v).padStart(3,'0')),...incoming])].sort(numericSort);const note=$('incNote').value.trim();if(old){old.slots=slots;old.count=slots.length;old.note=[old.note,note].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');}else db.incubations.push({id:id(),date,slots,count:slots.length,note});slots.forEach(slot=>{const c=db.coops.find(x=>x.id===slot);if(c&&!c.statusManual&&c.status!=='Đang nuôi con'&&c.status!=='Ấp và nuôi con')c.status='Đang ấp'});save();e.target.reset();setDefaults();alert('Đã lưu '+incoming.length+' mã ô mới/được nhập. Ngày này hiện có tổng '+slots.length+' tổ ấp.');}catch(err){alert(err.message||'Không thể lưu danh sách tổ ấp.')}};
 $('raisingForm').onsubmit=e=>{e.preventDefault();let slot=$('raisingSlot').value.trim().padStart(3,'0');if(!db.coops.some(c=>c.id===slot))return alert('Mã ô phải từ 001 đến 1800.');let prior=db.raisingProfiles.find(x=>x.slot===slot)||{};let rec={...prior,slot,quality:$('raisingQuality').value,note:$('raisingNote').value.trim()};let i=db.raisingProfiles.findIndex(x=>x.slot===slot);if(i>=0)db.raisingProfiles[i]=rec;else db.raisingProfiles.push(rec);save();e.target.reset()};
 $('eggOutcomeDate').value=today();$('eggOutcomeMonth').value=monthNow();$('eggOutcomeMonth').onchange=renderEggOutcomes;
@@ -1235,55 +1234,32 @@ setDefaults();toggleCoopChickFields();render();
 
 // ===== CHẾ ĐỘ OFFLINE: IndexedDB là kho dữ liệu chính trên iPhone =====
 const OFFLINE_DB_NAME='PigeonFarmOfflineDB';
-const OFFLINE_DB_VERSION=2;
 const OFFLINE_STORE='records';
 function openOfflineDB(){
  return new Promise((resolve,reject)=>{
-  if(!window.indexedDB){reject(new Error('Safari không cấp quyền dùng IndexedDB.'));return;}
-  let req;
-  try{req=window.indexedDB.open(OFFLINE_DB_NAME,OFFLINE_DB_VERSION);}catch(e){reject(e);return;}
-  req.onupgradeneeded=()=>{
-   const d=req.result;
-   if(!d.objectStoreNames.contains(OFFLINE_STORE))d.createObjectStore(OFFLINE_STORE);
-  };
-  req.onsuccess=()=>{
-   const d=req.result;
-   d.onversionchange=()=>{try{d.close();}catch(e){}};
-   resolve(d);
-  };
-  req.onerror=()=>reject(req.error||new Error('Safari không mở được kho dữ liệu offline.'));
-  req.onblocked=()=>reject(new Error('Kho dữ liệu đang bị một tab khác khóa. Hãy đóng các tab app trại chim khác rồi thử lại.'));
+  if(!('indexedDB' in window)){reject(new Error('Trình duyệt không hỗ trợ IndexedDB'));return;}
+  const req=indexedDB.open(OFFLINE_DB_NAME,1);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(OFFLINE_STORE))d.createObjectStore(OFFLINE_STORE);};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('Không mở được kho dữ liệu offline'));
  });
 }
 async function offlineGet(key='main'){
  const d=await openOfflineDB();
  return new Promise((resolve,reject)=>{
-  let tx,req,finished=false;
-  const fail=e=>{if(finished)return;finished=true;try{d.close();}catch(_){}reject(e||new Error('Không đọc được dữ liệu offline.'));};
-  try{
-   tx=d.transaction(OFFLINE_STORE,'readonly');
-   req=tx.objectStore(OFFLINE_STORE).get(key);
-   req.onsuccess=()=>{if(finished)return;finished=true;resolve(req.result??null);};
-   req.onerror=()=>fail(req.error);
-   tx.onerror=()=>fail(tx.error);
-   tx.onabort=()=>fail(tx.error||new Error('Giao dịch đọc dữ liệu bị hủy.'));
-   tx.oncomplete=()=>{try{d.close();}catch(_){}};
-  }catch(e){fail(e);}
+  const tx=d.transaction(OFFLINE_STORE,'readonly'),req=tx.objectStore(OFFLINE_STORE).get(key);
+  req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error||new Error('Không đọc được dữ liệu'));
+  tx.oncomplete=()=>d.close();
  });
 }
 async function offlinePut(key,value){
  const d=await openOfflineDB();
  return new Promise((resolve,reject)=>{
-  let tx,req,finished=false;
-  const fail=e=>{if(finished)return;finished=true;try{d.close();}catch(_){}reject(e||new Error('Không ghi được dữ liệu offline.'));};
-  try{
-   tx=d.transaction(OFFLINE_STORE,'readwrite');
-   req=tx.objectStore(OFFLINE_STORE).put(value,key);
-   req.onerror=()=>fail(req.error);
-   tx.oncomplete=()=>{if(finished)return;finished=true;try{d.close();}catch(_){}resolve(true);};
-   tx.onerror=()=>fail(tx.error);
-   tx.onabort=()=>fail(tx.error||new Error('Safari đã hủy giao dịch lưu dữ liệu.'));
-  }catch(e){fail(e);}
+  const tx=d.transaction(OFFLINE_STORE,'readwrite');
+  tx.objectStore(OFFLINE_STORE).put(value,key);
+  tx.oncomplete=()=>{d.close();resolve(true);};
+  tx.onerror=()=>{const e=tx.error||new Error('Không ghi được dữ liệu');d.close();reject(e);};
+  tx.onabort=()=>{const e=tx.error||new Error('Giao dịch lưu bị hủy');d.close();reject(e);};
  });
 }
 function legacyLocalData(){
@@ -1314,58 +1290,46 @@ function offlineDataScore(value){
 let offlineSaveQueue=Promise.resolve();
 function save(){
  if(!db||!Array.isArray(db.coops)){
-  const err=new Error('Dữ liệu không hợp lệ; app đã dừng lưu để bảo vệ dữ liệu.');
+  const err=new Error('Dữ liệu không hợp lệ; đã dừng lưu để bảo vệ dữ liệu.');
   setSync('LỖI LƯU DỮ LIỆU');showSaveToast(err.message,'error');return Promise.reject(err);
  }
- let snapshot;
  try{
-  reconcileSupplementCare();
-  recordDailyInputChanges();
-  snapshot=cloneDb(db);
+  reconcileSupplementCare();recordDailyInputChanges();
+  const snapshot=JSON.parse(JSON.stringify(db));
   for(const key of ['incubations','incubationDrops','eggs','transfers'])if(Array.isArray(snapshot[key]))snapshot[key]=snapshot[key].filter(x=>x._source!=='thao');
   render();
- }catch(err){
-  const message='Không chuẩn bị được dữ liệu để lưu: '+(err?.message||String(err));
-  setSync(message);showSaveToast('✕ '+message,'error');console.error('Lỗi chuẩn bị dữ liệu:',err);
-  return Promise.reject(err);
- }
- offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
-  const savedAt=new Date().toISOString();
-  const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v2'};
-  let idbError=null;
-  try{
-   await offlinePut('main',payload);
-   const check=await offlineGet('main');
-   const verified=check?.farmDB||check;
-   if(!verified||!Array.isArray(verified.coops))throw new Error('Đã ghi nhưng không đọc lại được bản dữ liệu vừa lưu.');
-   // Đối chiếu nội dung JSON sau khi IndexedDB hoàn tất giao dịch.
-   if(JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
-   try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){/* IndexedDB đã lưu và xác minh thành công */}
-   lastSavedSnapshot=cloneDb(db);
-   setSync('Đã lưu thành công trên iPhone · Offline');
-   showSaveToast('✓ Đã lưu thành công trên iPhone');
-   return true;
-  }catch(e){idbError=e;console.error('Lỗi IndexedDB:',e);}
-  try{
-   const raw=JSON.stringify(payload);
-   localStorage.setItem('pigeonFarmDB',raw);
-   const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
-   const verified=check?.farmDB||check;
-   if(!verified||!Array.isArray(verified.coops)||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Safari không xác minh được bản lưu dự phòng.');
-   lastSavedSnapshot=cloneDb(db);
-   setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
-   showSaveToast('Đã lưu dự phòng trong Safari. Nên tải file sao lưu JSON.', 'warn');
-   return true;
-  }catch(localError){
-   const detail=localError?.name==='QuotaExceededError'?'Bộ nhớ Safari đã đầy.':(localError?.message||'Không ghi được bộ nhớ Safari.');
-   const err=new Error('Lưu thất bại. IndexedDB: '+(idbError?.message||idbError?.name||'không rõ lỗi')+'. Safari: '+detail);
-   setSync('LỖI LƯU DỮ LIỆU: '+err.message);
-   showSaveToast('✕ '+err.message,'error');
-   console.error('Lỗi lưu toàn bộ:',{idbError,localError});
-   throw err;
-  }
- });
- return offlineSaveQueue;
+  offlineSaveQueue=offlineSaveQueue.catch(()=>{}).then(async()=>{
+   const savedAt=new Date().toISOString();
+   const payload={farmDB:snapshot,savedAt,format:'pigeon-farm-offline-v1'};
+   try{
+    await offlinePut('main',payload);
+    const check=await offlineGet('main');
+    const verified=check?.farmDB||check;
+    if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Dữ liệu đọc kiểm tra không trùng với dữ liệu vừa lưu.');
+    try{localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));}catch(_){}
+    lastSavedSnapshot=cloneDb(db);
+    setSync('Đã lưu thành công trên iPhone · Offline');
+    showSaveToast('✓ Đã lưu thành công trên iPhone');
+    return true;
+   }catch(idbError){
+    try{
+     localStorage.setItem('pigeonFarmDB',JSON.stringify(payload));
+     const check=JSON.parse(localStorage.getItem('pigeonFarmDB')||'null');
+     const verified=check?.farmDB||check;
+     if(!verified||JSON.stringify(verified)!==JSON.stringify(snapshot))throw new Error('Không xác minh được dữ liệu dự phòng.');
+     lastSavedSnapshot=cloneDb(db);
+     setSync('Đã lưu dự phòng trong Safari · IndexedDB đang lỗi');
+     showSaveToast('Đã lưu dự phòng trong Safari. Hãy sao lưu JSON.', 'warn');
+     return true;
+    }catch(localError){
+     const err=new Error('Không lưu được dữ liệu. '+(localError?.message||idbError?.message||''));
+     setSync('LỖI LƯU DỮ LIỆU: '+err.message);showSaveToast('✕ Lưu thất bại: '+err.message,'error');
+     throw err;
+    }
+   }
+  });
+  return offlineSaveQueue;
+ }catch(err){setSync('LỖI LƯU DỮ LIỆU: '+(err?.message||err));showSaveToast('✕ Lưu thất bại: '+(err?.message||err),'error');return Promise.reject(err);}
 }
 async function bootOffline(){
  $('mainApp').style.display='block';
