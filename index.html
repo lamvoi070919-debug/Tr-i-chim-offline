@@ -1261,8 +1261,15 @@ async function restoreFromFile(file){
   // Dùng bản đang hiển thị trong bộ nhớ để tránh đọc IndexedDB lần thứ hai
   // (điểm đang gây lỗi TDZ trên một số phiên bản Safari iOS).
   var currentDb=normalizeDb(db);
-  restoreStage='tạo bản sao lưu an toàn trước khôi phục';
-  await offlinePut('preRestore-'+Date.now(),{farmDB:cloneDb(currentDb),savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
+  restoreStage='chuẩn bị bản sao lưu an toàn';
+  var backupSnapshot=JSON.parse(JSON.stringify(currentDb));
+  var backupKey='preRestore-'+String(new Date().getTime());
+  var backupPayload={farmDB:backupSnapshot,savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'};
+  restoreStage='ghi bản sao lưu an toàn vào IndexedDB';
+  await offlinePut(backupKey,backupPayload);
+  restoreStage='xác nhận bản sao lưu an toàn';
+  var backupCheck=await offlineGet(backupKey);
+  if(!backupCheck||!backupCheck.farmDB||backupCheck.farmDB.coops.length!==1800)throw new Error('Không xác minh được bản sao lưu an toàn; chưa thực hiện khôi phục.');
   restoreStage='chuẩn hóa dữ liệu JSON';
   var sourceDb=normalizeDb(incoming);
   var merged=cloneDb(currentDb);
@@ -1363,13 +1370,25 @@ async function offlineGet(key='main'){
  });
 }
 async function offlinePut(key,value){
- const d=await openOfflineDB();
- return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readwrite');
-  tx.objectStore(OFFLINE_STORE).put(value,key);
-  tx.oncomplete=()=>{d.close();resolve(true);};
-  tx.onerror=()=>{const e=tx.error||new Error('Không ghi được dữ liệu');d.close();reject(e);};
-  tx.onabort=()=>{const e=tx.error||new Error('Giao dịch lưu bị hủy');d.close();reject(e);};
+ var database=await openOfflineDB();
+ return new Promise(function(resolve,reject){
+  var transaction=null,completed=false;
+  function closeDatabase(){try{database.close();}catch(ignore){}}
+  function fail(error){
+   if(completed)return;
+   completed=true;closeDatabase();
+   reject(error||new Error('Không ghi được dữ liệu offline'));
+  }
+  try{
+   transaction=database.transaction(OFFLINE_STORE,'readwrite');
+   transaction.objectStore(OFFLINE_STORE).put(value,key);
+   transaction.oncomplete=function(){
+    if(completed)return;
+    completed=true;closeDatabase();resolve(true);
+   };
+   transaction.onerror=function(){fail(transaction.error||new Error('Lỗi giao dịch ghi dữ liệu offline'));};
+   transaction.onabort=function(){fail(transaction.error||new Error('Giao dịch ghi dữ liệu offline bị hủy'));};
+  }catch(error){fail(error);}
  });
 }
 function legacyLocalData(){
