@@ -226,6 +226,7 @@ const sortByTransfer=(rows)=>[...rows].sort((a,b)=>numericSort(a?.from,b?.from)|
 const $=id=>document.getElementById(id), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, fmt=n=>Number(n||0).toLocaleString('vi-VN'), money=n=>fmt(n)+' ₫', monthNow=()=>today().slice(0,7), parseList=s=>{const out=[];for(const token of (s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean)){const m=token.match(/^(\d{1,4})\s*[-–—]\s*(\d{1,4})$/);if(m){let a=Number(m[1]),b=Number(m[2]);if(a<1||b>1800||b<a)throw new Error('Dãy mã ô không hợp lệ: '+token+' (phải từ 001 đến 1800 và tăng dần).');for(let n=a;n<=b;n++)out.push(String(n).padStart(3,'0'));}else out.push(token);}return [...new Set(out)];};
 const blank=()=>({coops:Array.from({length:1800},(_,i)=>({id:String(i+1).padStart(3,'0'),status:'Chờ đẻ',parents:'Bình thường',baseInfo:null})),dailyInputLog:{},issueTracking:{},supplementCare:[],incubations:[],incubationDrops:[],raisingProfiles:[],eggPhotoLogs:[],incidents:[],issues:[],eggs:[],pairings:[],chicks:[],chickDeaths:[],hatchDeaths:[],turnoverDeaths:[],transfers:[],sales:[],expenses:[],manureSales:[],incubationPlans:[],eggOutcomes:[],parentBlacklist:[],prices:{1:170000,2:150000,3:130000}});
 let db=blank();
+let offlineBootPromise=null;
 let incPairFilteredDate='';
 let auth=null, authApi=null, firestore=null, currentUser=null, cloudReady=false, cloudRef=null;
 let saveQueue=Promise.resolve(), localKey='pigeonFarmDB';
@@ -1253,9 +1254,13 @@ async function restoreFromFile(file){
   if(!incoming||!Array.isArray(incoming.coops)||!Array.isArray(incoming.pairings)||!Array.isArray(incoming.eggs))throw new Error('Cấu trúc file không hợp lệ. Cần file JSON sao lưu từ App chính.');
   if(incoming.coops.length!==1800)throw new Error('File sao lưu không có đủ 1.800 ô; đã dừng để bảo vệ dữ liệu.');
   if(!confirm('App sẽ sao lưu dữ liệu offline hiện tại trước. Sau đó chỉ bổ sung dữ liệu còn thiếu từ file JSON; dữ liệu đã có trên iPhone được ưu tiên giữ lại. Các bản ghi trùng sẽ không thêm lần hai. Tiếp tục?'))return;
-  restoreStage='đọc dữ liệu offline hiện tại';
-  var previous=await offlineGet('main');
-  var currentDb=normalizeDb((previous&&previous.farmDB)?previous.farmDB:db);
+  restoreStage='chờ ứng dụng nạp dữ liệu offline';
+  if(offlineBootPromise) await offlineBootPromise;
+  restoreStage='chuẩn bị dữ liệu offline hiện tại';
+  // bootOffline() đã nạp kho IndexedDB vào biến db khi ứng dụng khởi động.
+  // Dùng bản đang hiển thị trong bộ nhớ để tránh đọc IndexedDB lần thứ hai
+  // (điểm đang gây lỗi TDZ trên một số phiên bản Safari iOS).
+  var currentDb=normalizeDb(db);
   restoreStage='tạo bản sao lưu an toàn trước khôi phục';
   await offlinePut('preRestore-'+Date.now(),{farmDB:cloneDb(currentDb),savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
   restoreStage='chuẩn hóa dữ liệu JSON';
@@ -1338,11 +1343,23 @@ function openOfflineDB(){
  });
 }
 async function offlineGet(key='main'){
- const d=await openOfflineDB();
- return new Promise((resolve,reject)=>{
-  const tx=d.transaction(OFFLINE_STORE,'readonly'),req=tx.objectStore(OFFLINE_STORE).get(key);
-  req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error||new Error('Không đọc được dữ liệu'));
-  tx.oncomplete=()=>d.close();
+ var database=await openOfflineDB();
+ return new Promise(function(resolve,reject){
+  var tx,request,settled=false;
+  function finishError(error){
+   if(settled)return;settled=true;
+   try{database.close();}catch(ignore){}
+   reject(error||new Error('Không đọc được dữ liệu offline'));
+  }
+  try{
+   tx=database.transaction(OFFLINE_STORE,'readonly');
+   request=tx.objectStore(OFFLINE_STORE).get(key);
+   request.onsuccess=function(){if(settled)return;settled=true;resolve(request.result==null?null:request.result);};
+   request.onerror=function(){finishError(request.error||new Error('Không đọc được dữ liệu'));};
+   tx.onerror=function(){finishError(tx.error||new Error('Lỗi giao dịch đọc dữ liệu'));};
+   tx.onabort=function(){finishError(tx.error||new Error('Giao dịch đọc dữ liệu bị hủy'));};
+   tx.oncomplete=function(){try{database.close();}catch(ignore){}};
+  }catch(error){finishError(error);}
  });
 }
 async function offlinePut(key,value){
@@ -1468,6 +1485,6 @@ async function bootOffline(){
   }
  }
 }
-bootOffline();
+offlineBootPromise=bootOffline();
 
 </script></body></html>
