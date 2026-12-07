@@ -1241,81 +1241,79 @@ function backupPayload(){return {format:'pigeon-farm-backup',version:4,createdAt
 function downloadBackup(){const payload=backupPayload();download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');$('backupStatus')&&($('backupStatus').textContent='Đã tạo file sao lưu lúc '+new Date().toLocaleString('vi-VN'));}
 async function restoreFromFile(file){
  if(!file)return;
- const clearRestoreInputs=()=>{const a=$('restoreFile'),b=$('settingsRestoreFile');if(a)a.value='';if(b)b.value='';};
+ var restoreStage='đọc file';
+ var clearRestoreInputs=function(){var a=$('restoreFile'),b=$('settingsRestoreFile');if(a)a.value='';if(b)b.value='';};
  try{
-  let raw='';
+  var raw='';
   if(typeof file.text==='function') raw=await file.text();
-  else raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('iPhone không đọc được tệp đã chọn'));reader.readAsText(file,'UTF-8');});
-  const parsed=JSON.parse(raw.replace(/^\uFEFF/,''));
-  const incoming=parsed&&parsed.farmDB?parsed.farmDB:parsed;
+  else raw=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||''));};reader.onerror=function(){reject(reader.error||new Error('iPhone không đọc được tệp đã chọn'));};reader.readAsText(file,'UTF-8');});
+  restoreStage='kiểm tra cấu trúc JSON';
+  var parsed=JSON.parse(raw.replace(/^\uFEFF/,''));
+  var incoming=(parsed&&parsed.farmDB)?parsed.farmDB:parsed;
   if(!incoming||!Array.isArray(incoming.coops)||!Array.isArray(incoming.pairings)||!Array.isArray(incoming.eggs))throw new Error('Cấu trúc file không hợp lệ. Cần file JSON sao lưu từ App chính.');
   if(incoming.coops.length!==1800)throw new Error('File sao lưu không có đủ 1.800 ô; đã dừng để bảo vệ dữ liệu.');
   if(!confirm('App sẽ sao lưu dữ liệu offline hiện tại trước. Sau đó chỉ bổ sung dữ liệu còn thiếu từ file JSON; dữ liệu đã có trên iPhone được ưu tiên giữ lại. Các bản ghi trùng sẽ không thêm lần hai. Tiếp tục?'))return;
-  const previous=await offlineGet('main');
-  const current=normalizeDb(previous?.farmDB||db);
-  await offlinePut('preRestore-'+Date.now(),{farmDB:cloneDb(current),savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
-  const source=normalizeDb(incoming);
-  const merged=cloneDb(current);
-  const isEmpty=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
-  // Ô: giữ dữ liệu đã nhập trên iPhone; chỉ điền các trường còn trống từ App chính.
-  const sourceCoops=new Map(source.coops.map(c=>[String(c.id).padStart(3,'0'),c]));
-  merged.coops=Array.from({length:1800},(_,i)=>{
-   const id=String(i+1).padStart(3,'0'),old=current.coops.find(c=>String(c.id).padStart(3,'0')===id)||{id},fresh=sourceCoops.get(id)||{};
-   const out={...fresh,...old,id};
-   for(const [k,v] of Object.entries(fresh)){
-    if(k==='id')continue;
-    if(k==='status'){
-     if(!old.status||old.status==='Chờ đẻ'&&!old.statusManual)out.status=v;
-     continue;
-    }
-    if(k==='chickCount'){
-     if((old.chickCount===undefined||old.chickCount===null||old.chickCount===''||Number(old.chickCount)===0)&&Number(v)>0)out.chickCount=v;
-     continue;
-    }
-    if(k==='parents'){
-     if(!old.parents||old.parents==='Bình thường')out.parents=v;
-     continue;
-    }
+  restoreStage='đọc dữ liệu offline hiện tại';
+  var previous=await offlineGet('main');
+  var currentDb=normalizeDb((previous&&previous.farmDB)?previous.farmDB:db);
+  restoreStage='tạo bản sao lưu an toàn trước khôi phục';
+  await offlinePut('preRestore-'+Date.now(),{farmDB:cloneDb(currentDb),savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
+  restoreStage='chuẩn hóa dữ liệu JSON';
+  var sourceDb=normalizeDb(incoming);
+  var merged=cloneDb(currentDb);
+  var isEmpty=function(v){return v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);};
+  restoreStage='hợp nhất dữ liệu 1.800 ô';
+  var sourceCoops=new Map(sourceDb.coops.map(function(c){return [String(c.id).padStart(3,'0'),c];}));
+  merged.coops=Array.from({length:1800},function(_,i){
+   var id=String(i+1).padStart(3,'0');
+   var old=currentDb.coops.find(function(c){return String(c.id).padStart(3,'0')===id;})||{id:id};
+   var fresh=sourceCoops.get(id)||{};
+   var out=Object.assign({},fresh,old,{id:id});
+   Object.entries(fresh).forEach(function(pair){
+    var k=pair[0],v=pair[1];if(k==='id')return;
+    if(k==='status'){if(!old.status||(old.status==='Chờ đẻ'&&!old.statusManual))out.status=v;return;}
+    if(k==='chickCount'){if((old.chickCount===undefined||old.chickCount===null||old.chickCount===''||Number(old.chickCount)===0)&&Number(v)>0)out.chickCount=v;return;}
+    if(k==='parents'){if(!old.parents||old.parents==='Bình thường')out.parents=v;return;}
     if(isEmpty(old[k])&&!isEmpty(v))out[k]=v;
-   }
+   });
    return out;
   });
-  // Lịch sử: hợp nhất theo ID, không nhân đôi; bản ghi offline hiện có được ưu tiên nếu cùng ID.
-  const listKeys=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
-  for(const key of listKeys){
-   const oldList=Array.isArray(current[key])?current[key]:[],newList=Array.isArray(source[key])?source[key]:[];
-   const seen=new Set(oldList.map((r,i)=>r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r)));
+  restoreStage='hợp nhất lịch sử và chống trùng';
+  var listKeys=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
+  listKeys.forEach(function(key){
+   var oldList=Array.isArray(currentDb[key])?currentDb[key]:[];
+   var newList=Array.isArray(sourceDb[key])?sourceDb[key]:[];
+   var seen=new Set(oldList.map(function(r,i){return r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r);}));
    merged[key]=oldList.slice();
-   for(let i=0;i<newList.length;i++){
-    const r=newList[i],sig=r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r);
-    if(!seen.has(sig)){merged[key].push(r);seen.add(sig);}
-   }
-  }
-  merged.prices={...(source.prices||{}),...(current.prices||{})};
-  merged.dailyInputLog={...(source.dailyInputLog||{}),...(current.dailyInputLog||{})};
-  for(const [date,entry] of Object.entries(source.dailyInputLog||{})){
-   const oldEntry=current.dailyInputLog?.[date];if(!oldEntry){merged.dailyInputLog[date]=entry;continue;}
-   const cats={...(entry.categories||{})};
-   for(const [name,cat] of Object.entries(oldEntry.categories||{})){
-    const prev=cats[name]||{items:[],lastAt:''};cats[name]={...cat,items:[...new Set([...(prev.items||[]),...(cat.items||[])])],lastAt:cat.lastAt||prev.lastAt};
-   }
-   merged.dailyInputLog[date]={...entry,...oldEntry,categories:cats};
-  }
-  merged.issueTracking={...(source.issueTracking||{}),...(current.issueTracking||{})};
-  const finalDb=normalizeDb(merged);
+   newList.forEach(function(r){var sig=r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r);if(!seen.has(sig)){merged[key].push(r);seen.add(sig);}});
+  });
+  merged.prices=Object.assign({},sourceDb.prices||{},currentDb.prices||{});
+  merged.dailyInputLog=Object.assign({},sourceDb.dailyInputLog||{},currentDb.dailyInputLog||{});
+  Object.entries(sourceDb.dailyInputLog||{}).forEach(function(pair){
+   var date=pair[0],entry=pair[1],oldEntry=(currentDb.dailyInputLog||{})[date];
+   if(!oldEntry){merged.dailyInputLog[date]=entry;return;}
+   var cats=Object.assign({},entry.categories||{});
+   Object.entries(oldEntry.categories||{}).forEach(function(catPair){var name=catPair[0],cat=catPair[1],prev=cats[name]||{items:[],lastAt:''};cats[name]=Object.assign({},prev,cat,{items:Array.from(new Set([...(prev.items||[]),...(cat.items||[])])),lastAt:cat.lastAt||prev.lastAt});});
+   merged.dailyInputLog[date]=Object.assign({},entry,oldEntry,{categories:cats});
+  });
+  merged.issueTracking=Object.assign({},sourceDb.issueTracking||{},currentDb.issueTracking||{});
+  restoreStage='kiểm tra dữ liệu đã hợp nhất';
+  var finalDb=normalizeDb(merged);
   if(finalDb.coops.length!==1800)throw new Error('Không xác minh được đủ 1.800 ô; bản dữ liệu cũ vẫn được giữ.');
-  const savedAt=new Date().toISOString();
-  await offlinePut('main',{farmDB:finalDb,savedAt,format:'pigeon-farm-offline-v1',restoredFrom:'pigeon-farm-backup-merged'});
-  const check=await offlineGet('main'),verified=check?.farmDB||check;
-  if(!verified||verified.coops?.length!==1800)throw new Error('Đã ghi nhưng không đọc kiểm tra được đủ 1.800 ô. Bản dự phòng trước khôi phục vẫn được giữ.');
-  for(const key of listKeys)if((verified[key]||[]).length!==(finalDb[key]||[]).length)throw new Error('Kiểm tra sau lưu không khớp ở mục '+key+'. Bản dự phòng trước khôi phục vẫn được giữ.');
+  restoreStage='ghi dữ liệu đã hợp nhất vào kho offline';
+  var savedAt=new Date().toISOString();
+  await offlinePut('main',{farmDB:finalDb,savedAt:savedAt,format:'pigeon-farm-offline-v1',restoredFrom:'pigeon-farm-backup-merged'});
+  restoreStage='đọc lại và xác minh dữ liệu sau khi ghi';
+  var check=await offlineGet('main'),verified=(check&&check.farmDB)?check.farmDB:check;
+  if(!verified||!verified.coops||verified.coops.length!==1800)throw new Error('Đã ghi nhưng không đọc kiểm tra được đủ 1.800 ô. Bản dự phòng trước khôi phục vẫn được giữ.');
+  listKeys.forEach(function(key){if((verified[key]||[]).length!==(finalDb[key]||[]).length)throw new Error('Kiểm tra sau lưu không khớp ở mục '+key+'. Bản dự phòng trước khôi phục vẫn được giữ.');});
   db=finalDb;lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;localKey='pigeonFarmDB';
-  try{localStorage.setItem('pigeonFarmDB',JSON.stringify(check));}catch(_){/* IndexedDB là kho chính */}
+  try{localStorage.setItem('pigeonFarmDB',JSON.stringify(check));}catch(ignoreLocalStorage){}
   if($('coopProfileId'))$('coopProfileId').value='';setDefaults();toggleCoopChickFields();render();
   setSync('Đã hợp nhất và kiểm tra dữ liệu JSON · Offline');
-  const added=listKeys.reduce((n,k)=>n+Math.max(0,(finalDb[k]||[]).length-(current[k]||[]).length),0);
+  var added=listKeys.reduce(function(n,k){return n+Math.max(0,(finalDb[k]||[]).length-(currentDb[k]||[]).length);},0);
   alert('Đã bổ sung và kiểm tra dữ liệu JSON thành công. Đủ 1.800 ô; đã thêm '+added+' bản ghi lịch sử còn thiếu. Dữ liệu offline cũ được ưu tiên giữ lại.');
- }catch(err){alert('Không khôi phục được: '+(err&&err.message?err.message:String(err))+'\nDữ liệu cũ chưa bị xóa.');}
+ }catch(err){alert('Không khôi phục được tại bước: '+restoreStage+'.\nChi tiết: '+(err&&err.message?err.message:String(err))+'\nDữ liệu cũ chưa bị xóa; bản sao lưu trước khôi phục (nếu đã tạo) vẫn được giữ.');}
  finally{clearRestoreInputs();}
 }
 $('backupBtn').onclick=downloadBackup;$('settingsBackupBtn').onclick=downloadBackup;
