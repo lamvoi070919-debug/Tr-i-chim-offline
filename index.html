@@ -1,4 +1,4 @@
-<!-- APP_BUILD: 2026-12-07-fix-json-file-picker-v5 -->
+<!-- APP_BUILD: 2026-12-07-fix-json-restore-snapshot-v6 -->
 <!doctype html>
 <html lang="vi">
 <head>
@@ -1257,12 +1257,15 @@ async function restoreFromFile(file){
   restoreStage='chờ ứng dụng nạp dữ liệu offline';
   if(offlineBootPromise) await offlineBootPromise;
   restoreStage='chuẩn bị dữ liệu offline hiện tại';
-  // bootOffline() đã nạp kho IndexedDB vào biến db khi ứng dụng khởi động.
-  // Dùng bản đang hiển thị trong bộ nhớ để tránh đọc IndexedDB lần thứ hai
-  // (điểm đang gây lỗi TDZ trên một số phiên bản Safari iOS).
-  var currentDb=normalizeDb(db);
+  // bootOffline() đã nạp dữ liệu vào db. Sao chép trực tiếp bản đang có
+  // trong bộ nhớ; không gọi normalizeDb() ở bước dự phòng để tránh lỗi
+  // biến chưa khởi tạo (TDZ) phát sinh trong Safari iOS.
   restoreStage='chuẩn bị bản sao lưu an toàn';
-  var backupSnapshot=JSON.parse(JSON.stringify(currentDb));
+  if(!db||!Array.isArray(db.coops)||db.coops.length!==1800) {
+   throw new Error('Dữ liệu offline hiện tại chưa sẵn sàng hoặc không đủ 1.800 ô; đã dừng để bảo vệ dữ liệu.');
+  }
+  var currentDb=cloneDb(db);
+  var backupSnapshot=cloneDb(currentDb);
   var backupKey='preRestore-'+String(new Date().getTime());
   var backupPayload={farmDB:backupSnapshot,savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'};
   restoreStage='ghi bản sao lưu an toàn vào IndexedDB';
