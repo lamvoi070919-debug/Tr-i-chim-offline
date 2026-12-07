@@ -200,7 +200,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <div class="tablewrap"><table><thead><tr><th>Mã ô</th><th>Doanh thu chim</th><th>Tổng doanh thu theo ô</th><th>Chi trực tiếp</th><th>Chi chung phân bổ</th><th>Lãi tạm tính</th></tr></thead><tbody id="profitRows"></tbody></table></div>
 <p class="hint">Lãi từng ô là số tạm tính theo các khoản thu/chi đã nhập, chưa bao gồm khoản chưa ghi nhận. Dòng có lãi thấp hoặc âm nên được kiểm tra lại.</p></div>
 <div class="card"><h2>Biểu đồ theo tháng trong năm</h2><div id="chart" class="barlist"></div><p class="hint">Biểu đồ hiển thị trứng, chim ghép, chim sống và chim bán theo dữ liệu đã lưu.</p></div>
-<div class="card"><h2>Xuất dữ liệu</h2><p class="muted">Có thể tải CSV hoặc sổ Excel nhiều trang gồm dữ liệu nền ô chuồng, giai đoạn nuôi con, ghi chú chọn nhanh và toàn bộ lịch sử sản xuất. Nên sao lưu dữ liệu định kỳ.</p><div class="actions"><button id="exportBtn">Tải báo cáo CSV</button><button id="excelBtn" class="secondary" type="button">Xuất sổ Excel nhiều trang</button><button class="secondary" id="backupBtn">Sao lưu toàn bộ dữ liệu JSON</button><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục JSON<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></label></div></div></section>
+<div class="card"><h2>Xuất dữ liệu</h2><p class="muted">Có thể tải CSV hoặc sổ Excel nhiều trang gồm dữ liệu nền ô chuồng, giai đoạn nuôi con, ghi chú chọn nhanh và toàn bộ lịch sử sản xuất. Nên sao lưu dữ liệu định kỳ.</p><div class="actions"><button id="exportBtn">Tải báo cáo CSV</button><button id="excelBtn" class="secondary" type="button">Xuất sổ Excel nhiều trang</button><button class="secondary" id="backupBtn">Sao lưu toàn bộ dữ liệu JSON</button><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục JSON<input type="file" id="restoreFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" /></label></div></div></section>
 
 
 
@@ -215,7 +215,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;b
 <div class="card"><h2>➕ Nhập số chim chết</h2><form id="turnoverDeathForm"><div class="fields"><div><label>Ngày ghi nhận</label><input type="date" id="turnoverDeathDate" required></div><div><label>Số chim chết</label><input type="number" id="turnoverDeathCount" min="1" step="1" inputmode="numeric" placeholder="Nhập số lượng" required></div><div><label>Nhóm tuổi chim chết</label><select id="turnoverDeathAge" required><option value="">-- Chọn nhóm tuổi --</option><option value="1–5 ngày">1–5 ngày</option><option value="6–10 ngày">6–10 ngày</option><option value="11–15 ngày">11–15 ngày</option><option value="16–20 ngày">16–20 ngày</option><option value="21–25 ngày">21–25 ngày</option><option value="25–30 ngày">25–30 ngày</option></select></div><div><label>Nguyên nhân / loại ghi nhận</label><select id="turnoverDeathReason"><option value="Chết khi đi đảo tổ">Chết khi đi đảo tổ</option><option value="Không rõ nguyên nhân">Không rõ nguyên nhân</option><option value="Khác">Khác</option></select></div></div><div style="margin-top:10px"><label>Ghi chú (không bắt buộc)</label><textarea id="turnoverDeathNote" rows="2" placeholder="Ví dụ: công nhân thu gom khi đảo tổ buổi sáng..."></textarea></div><div class="actions"><button type="submit" id="turnoverDeathSaveBtn">Lưu số chim chết</button><button type="button" class="secondary" id="turnoverDeathCancelBtn" style="display:none" onclick="resetTurnoverDeathForm()">Hủy sửa</button></div></form></div>
 <div class="card"><div class="row" style="align-items:end;justify-content:space-between"><h2>📋 Lịch sử chim chết khi đảo tổ</h2><div><label>Chọn tháng</label><input type="month" id="turnoverDeathMonth"></div></div><div class="grid" id="turnoverDeathSummary"></div><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Nhóm tuổi</th><th>Số chim chết</th><th>Nguyên nhân</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="turnoverDeathRows"></tbody></table></div></div></section>
 <section class="page" id="settings"><h1>Cài đặt & dữ liệu</h1><p class="sub">Cấu hình quy mô trại và bảo vệ dữ liệu đang lưu.</p>
-<div class="card"><h2>💾 Sao lưu và xuất file</h2><p class="notice">Bản sao lưu JSON chứa dữ liệu App chính và bản dữ liệu App Thảo mà App chính đang đọc được. Nên tải bản sao lưu JSON mỗi tuần một lần và lưu thêm vào Files/iCloud Drive. Ứng dụng vẫn tự lưu thao tác hằng ngày trên iPhone; không cần bấm sao lưu sau mỗi lần nhập.</p><div class="actions"><button type="button" id="settingsBackupBtn">Tải bản sao lưu JSON</button><button type="button" class="secondary" id="settingsExcelBtn">Xuất sổ Excel đầy đủ</button><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục từ Excel<input type="file" id="settingsExcelRestoreFile" accept=".xls,.xml,application/vnd.ms-excel,application/xml,text/xml" style="display:none"></label><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục từ JSON<input type="file" id="settingsRestoreFile" accept=".json,application/json" style="display:none"></label></div><p class="hint" id="backupStatus">Ứng dụng tự lưu thao tác trên iPhone. Hãy tải JSON thủ công mỗi tuần một lần và lưu thêm ở nơi an toàn.</p></div>
+<div class="card"><h2>💾 Sao lưu và xuất file</h2><p class="notice">Bản sao lưu JSON chứa dữ liệu App chính và bản dữ liệu App Thảo mà App chính đang đọc được. Nên tải bản sao lưu JSON mỗi tuần một lần và lưu thêm vào Files/iCloud Drive. Ứng dụng vẫn tự lưu thao tác hằng ngày trên iPhone; không cần bấm sao lưu sau mỗi lần nhập.</p><div class="actions"><button type="button" id="settingsBackupBtn">Tải bản sao lưu JSON</button><button type="button" class="secondary" id="settingsExcelBtn">Xuất sổ Excel đầy đủ</button><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục từ Excel<input type="file" id="settingsExcelRestoreFile" accept=".xls,.xml,application/vnd.ms-excel,application/xml,text/xml" style="display:none"></label><label class="btn secondary" style="display:inline-flex;align-items:center">Khôi phục từ JSON<input type="file" id="settingsRestoreFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" /></label></div><p class="hint" id="backupStatus">Ứng dụng tự lưu thao tác trên iPhone. Hãy tải JSON thủ công mỗi tuần một lần và lưu thêm ở nơi an toàn.</p></div>
 <div class="card"><h2>Quy mô trại</h2><p>Hệ thống khởi tạo sẵn 1.800 mã ô từ 001 đến 1800.</p><p class="notice">Dữ liệu trại chim chính được lưu trên máy chủ. Dữ liệu nghiệp vụ phù hợp từ app Thảo sẽ được đưa vào đúng mục tương ứng; các loại dữ liệu khác nghĩa sẽ được hiển thị trong chính mục nghiệp vụ liên quan, không tự quy đổi sai.</p><button class="danger" id="clearBtn">Xóa toàn bộ dữ liệu đã nhập và khởi tạo lại 1.800 ô</button></div></section>
 </main></div>
 </div>
@@ -239,7 +239,7 @@ function normalizeDb(value){
  if(value.prices&&typeof value.prices==='object')base.prices={...base.prices,...value.prices};
  if(value.dailyInputLog&&typeof value.dailyInputLog==='object')base.dailyInputLog=value.dailyInputLog;
  if(value.issueTracking&&typeof value.issueTracking==='object')base.issueTracking=value.issueTracking;
- base.coops=base.coops.map(c=>({...c,status:(typeof c.status==='string'&&c.status.trim())?c.status:'Chờ đẻ',chickCount:(c.chickCount===undefined||c.chickCount===null||c.chickCount===''||(['Đang nuôi con','Ấp và nuôi con'].includes(c.status)&&Number(c.chickCount)<=0))?(['Đang nuôi con','Ấp và nuôi con'].includes(c.status)?3:0):c.chickCount,quickNotes:Array.isArray(c.quickNotes)?c.quickNotes:[],baseInfo:c.baseInfo&&typeof c.baseInfo==='object'?c.baseInfo:null}));
+ base.coops=base.coops.map(c=>({...c,status:(typeof c.status==='string'&&c.status.trim())?c.status:'Chờ đẻ',chickCount:(c.chickCount===undefined||c.chickCount===null||c.chickCount==='')?(c.status==='Đang nuôi con'?3:0):c.chickCount,quickNotes:Array.isArray(c.quickNotes)?c.quickNotes:[],baseInfo:c.baseInfo&&typeof c.baseInfo==='object'?c.baseInfo:null}));
  if(base.coops.length!==1800){const old=new Map(base.coops.map(x=>[String(x.id).padStart(3,'0'),x]));base.coops=Array.from({length:1800},(_,i)=>old.get(String(i+1).padStart(3,'0'))||({id:String(i+1).padStart(3,'0'),status:'Chờ đẻ',parents:'Bình thường'}));}
  return base;
 }
@@ -1239,7 +1239,85 @@ $('excelBtn').onclick=exportExcelWorkbook;
 $('exportBtn').onclick=()=>{let rows=[['Nhóm','Ngày','Mã ô/Thông tin','Số lượng','Chi tiết']];db.eggs.forEach(x=>rows.push(['Trứng',x.date1||x.date2,x.slot,+x.count1 + +x.count2,`Q1 ${x.date1}; Q2 ${x.date2}`]));(db.incidents||[]).forEach(x=>rows.push(['Sự cố',x.date,x.slot,x.count,`${x.type}; ${x.parents||''}; ${x.action||''}; ${x.note||''}`]));(db.issues||[]).forEach(x=>rows.push(['Cảnh báo',x.date,x.slot,issueStatusName(x.status),`${issueTypeName(x.type)}; ${x.reporter||''}; ${x.action||''}; ${x.note||''}`]));db.incubationDrops.forEach(x=>rows.push(['Bỏ ấp',x.date,x.slots.join(' '),x.slots.length,x.note||'']));db.pairings.forEach(x=>rows.push(['Ghép con',x.date,x.slots.join(' '),x.birds,`${x.nests} tổ`]));db.chicks.forEach(x=>rows.push(['Chim con',x.date,x.pairId,x.alive+x.dead,`Sống ${x.alive}; chết ${x.dead}; ${x.reason}`]));(db.chickDeaths||[]).forEach(x=>rows.push(['Chim con chết tại ô',x.date,x.slot,x.count,`${x.reason||''}; ${x.note||''}`]));(db.hatchDeaths||[]).forEach(x=>rows.push(['Chim nở nhưng chết',x.date,x.slot||'',x.count,`${x.reason||''}; ${x.note||''}`]));(db.turnoverDeaths||[]).forEach(x=>rows.push(['Chim chết khi đảo tổ',x.date,'Không xác định tổ',x.count,`Nhóm tuổi: ${x.ageGroup||'Chưa phân loại'}; ${x.reason||''}; ${x.note||''}`]));db.transfers.forEach(x=>rows.push(['Chuyển tổ',x.date,`${x.from} -> ${x.to}`,x.birds,x.note]));db.sales.forEach(x=>rows.push(['Bán',x.date,'Loại '+x.grade,x.qty,money(x.amount)]));db.manureSales.forEach(x=>rows.push(['Doanh thu phân chim',x.date,'Toàn trại','',money(x.amount)]));db.expenses.forEach(x=>rows.push(['Chi phí: '+x.category,x.date,x.name,x.qty,`${x.unit}; đơn giá ${x.price}; thành tiền ${x.amount}; ${x.note}`]));download('bao-cao-trai-chim.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
 function backupPayload(){return {format:'pigeon-farm-backup',version:4,createdAt:new Date().toISOString(),farmDB:JSON.parse(JSON.stringify(db)),thaoDB:thaoLiveData?JSON.parse(JSON.stringify(thaoLiveData)):null,notes:'Dữ liệu App Thảo là bản sao chỉ đọc mà App chính nhận được tại thời điểm sao lưu.'}}
 function downloadBackup(){const payload=backupPayload();download('sao-luu-trai-chim-'+today()+'.json',JSON.stringify(payload,null,2),'application/json');$('backupStatus')&&($('backupStatus').textContent='Đã tạo file sao lưu lúc '+new Date().toLocaleString('vi-VN'));}
-function restoreFromFile(file){if(!file)return;const reader=file.text();reader.then(async raw=>{const parsed=JSON.parse(raw),x=parsed?.farmDB||parsed;if(!x||!Array.isArray(x.coops)||!Array.isArray(x.pairings)||!Array.isArray(x.eggs))throw new Error('Cấu trúc file không hợp lệ');if(!confirm('Trước khi khôi phục, app sẽ lưu bản dự phòng hiện tại trên thiết bị. Khôi phục sẽ thay dữ liệu App chính hiện tại bằng dữ liệu trong file. Bản dữ liệu App Thảo sẽ không bị ghi đè. Tiếp tục?'))return;await offlinePut('preRestore-'+Date.now(),backupPayload());db=normalizeDb(x);save().then(()=>{alert('Đã khôi phục dữ liệu App chính. Ứng dụng hoạt động độc lập, không kết nối App Thảo.');});}).catch(err=>{if(err?.message)alert('Không khôi phục được: '+err.message);else alert('Tệp sao lưu không hợp lệ.');}).finally(()=>{const a=$('restoreFile'),b=$('settingsRestoreFile');if(a)a.value='';if(b)b.value='';});}
+async function restoreFromFile(file){
+ if(!file)return;
+ const clearRestoreInputs=()=>{const a=$('restoreFile'),b=$('settingsRestoreFile');if(a)a.value='';if(b)b.value='';};
+ try{
+  let raw='';
+  if(typeof file.text==='function') raw=await file.text();
+  else raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('iPhone không đọc được tệp đã chọn'));reader.readAsText(file,'UTF-8');});
+  const parsed=JSON.parse(raw.replace(/^\uFEFF/,''));
+  const incoming=parsed&&parsed.farmDB?parsed.farmDB:parsed;
+  if(!incoming||!Array.isArray(incoming.coops)||!Array.isArray(incoming.pairings)||!Array.isArray(incoming.eggs))throw new Error('Cấu trúc file không hợp lệ. Cần file JSON sao lưu từ App chính.');
+  if(incoming.coops.length!==1800)throw new Error('File sao lưu không có đủ 1.800 ô; đã dừng để bảo vệ dữ liệu.');
+  if(!confirm('App sẽ sao lưu dữ liệu offline hiện tại trước. Sau đó chỉ bổ sung dữ liệu còn thiếu từ file JSON; dữ liệu đã có trên iPhone được ưu tiên giữ lại. Các bản ghi trùng sẽ không thêm lần hai. Tiếp tục?'))return;
+  const previous=await offlineGet('main');
+  const current=normalizeDb(previous?.farmDB||db);
+  await offlinePut('preRestore-'+Date.now(),{farmDB:cloneDb(current),savedAt:new Date().toISOString(),format:'pigeon-farm-offline-v1'});
+  const source=normalizeDb(incoming);
+  const merged=cloneDb(current);
+  const isEmpty=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+  // Ô: giữ dữ liệu đã nhập trên iPhone; chỉ điền các trường còn trống từ App chính.
+  const sourceCoops=new Map(source.coops.map(c=>[String(c.id).padStart(3,'0'),c]));
+  merged.coops=Array.from({length:1800},(_,i)=>{
+   const id=String(i+1).padStart(3,'0'),old=current.coops.find(c=>String(c.id).padStart(3,'0')===id)||{id},fresh=sourceCoops.get(id)||{};
+   const out={...fresh,...old,id};
+   for(const [k,v] of Object.entries(fresh)){
+    if(k==='id')continue;
+    if(k==='status'){
+     if(!old.status||old.status==='Chờ đẻ'&&!old.statusManual)out.status=v;
+     continue;
+    }
+    if(k==='chickCount'){
+     if((old.chickCount===undefined||old.chickCount===null||old.chickCount===''||Number(old.chickCount)===0)&&Number(v)>0)out.chickCount=v;
+     continue;
+    }
+    if(k==='parents'){
+     if(!old.parents||old.parents==='Bình thường')out.parents=v;
+     continue;
+    }
+    if(isEmpty(old[k])&&!isEmpty(v))out[k]=v;
+   }
+   return out;
+  });
+  // Lịch sử: hợp nhất theo ID, không nhân đôi; bản ghi offline hiện có được ưu tiên nếu cùng ID.
+  const listKeys=['supplementCare','incubations','incubationDrops','raisingProfiles','eggPhotoLogs','incidents','issues','eggs','pairings','chicks','chickDeaths','hatchDeaths','turnoverDeaths','transfers','sales','expenses','manureSales','incubationPlans','eggOutcomes','parentBlacklist'];
+  for(const key of listKeys){
+   const oldList=Array.isArray(current[key])?current[key]:[],newList=Array.isArray(source[key])?source[key]:[];
+   const seen=new Set(oldList.map((r,i)=>r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r)));
+   merged[key]=oldList.slice();
+   for(let i=0;i<newList.length;i++){
+    const r=newList[i],sig=r&&r.id!=null?'id:'+String(r.id):'json:'+JSON.stringify(r);
+    if(!seen.has(sig)){merged[key].push(r);seen.add(sig);}
+   }
+  }
+  merged.prices={...(source.prices||{}),...(current.prices||{})};
+  merged.dailyInputLog={...(source.dailyInputLog||{}),...(current.dailyInputLog||{})};
+  for(const [date,entry] of Object.entries(source.dailyInputLog||{})){
+   const oldEntry=current.dailyInputLog?.[date];if(!oldEntry){merged.dailyInputLog[date]=entry;continue;}
+   const cats={...(entry.categories||{})};
+   for(const [name,cat] of Object.entries(oldEntry.categories||{})){
+    const prev=cats[name]||{items:[],lastAt:''};cats[name]={...cat,items:[...new Set([...(prev.items||[]),...(cat.items||[])])],lastAt:cat.lastAt||prev.lastAt};
+   }
+   merged.dailyInputLog[date]={...entry,...oldEntry,categories:cats};
+  }
+  merged.issueTracking={...(source.issueTracking||{}),...(current.issueTracking||{})};
+  const finalDb=normalizeDb(merged);
+  if(finalDb.coops.length!==1800)throw new Error('Không xác minh được đủ 1.800 ô; bản dữ liệu cũ vẫn được giữ.');
+  const savedAt=new Date().toISOString();
+  await offlinePut('main',{farmDB:finalDb,savedAt,format:'pigeon-farm-offline-v1',restoredFrom:'pigeon-farm-backup-merged'});
+  const check=await offlineGet('main'),verified=check?.farmDB||check;
+  if(!verified||verified.coops?.length!==1800)throw new Error('Đã ghi nhưng không đọc kiểm tra được đủ 1.800 ô. Bản dự phòng trước khôi phục vẫn được giữ.');
+  for(const key of listKeys)if((verified[key]||[]).length!==(finalDb[key]||[]).length)throw new Error('Kiểm tra sau lưu không khớp ở mục '+key+'. Bản dự phòng trước khôi phục vẫn được giữ.');
+  db=finalDb;lastSavedSnapshot=cloneDb(db);activityTrackingReady=true;localKey='pigeonFarmDB';
+  try{localStorage.setItem('pigeonFarmDB',JSON.stringify(check));}catch(_){/* IndexedDB là kho chính */}
+  if($('coopProfileId'))$('coopProfileId').value='';setDefaults();toggleCoopChickFields();render();
+  setSync('Đã hợp nhất và kiểm tra dữ liệu JSON · Offline');
+  const added=listKeys.reduce((n,k)=>n+Math.max(0,(finalDb[k]||[]).length-(current[k]||[]).length),0);
+  alert('Đã bổ sung và kiểm tra dữ liệu JSON thành công. Đủ 1.800 ô; đã thêm '+added+' bản ghi lịch sử còn thiếu. Dữ liệu offline cũ được ưu tiên giữ lại.');
+ }catch(err){alert('Không khôi phục được: '+(err&&err.message?err.message:String(err))+'\nDữ liệu cũ chưa bị xóa.');}
+ finally{clearRestoreInputs();}
+}
 $('backupBtn').onclick=downloadBackup;$('settingsBackupBtn').onclick=downloadBackup;
 $('settingsExcelBtn').onclick=exportExcelWorkbook;
 $('restoreFile').onchange=e=>restoreFromFile(e.target.files[0]);$('settingsRestoreFile').onchange=e=>restoreFromFile(e.target.files[0]);
